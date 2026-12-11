@@ -1,0 +1,62 @@
+backend:
+  name: github
+  repo: Itamarcohe/machon-hallel
+  branch: main
+
+locale: he
+publish_mode: simple
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: therapy-articles
+    label: מאמרים טיפוליים
+    folder: src/content/therapy-articles
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: "כותרת העמוד", name: "title", widget: "string" }
+      - { label: "כותרת ל-SEO (Title)", name: "seoTitle", widget: "string" }
+      - { label: "תיאור ל-SEO (Description)", name: "seoDescription", widget: "text" }
+      - { label: "סדר הופעה", name: "order", widget: "number", default: 10, value_type: "int" }
+      - { label: "כותרת מקטע פרטים (אופציונלי)", name: "detailsHeading", widget: "string", required: false }
+      - { label: "טקסט קישור משלים (אופציונלי)", name: "relatedLinkText", widget: "string", required: false }
+      - { label: "כתובת קישור משלים (אופציונלי)", name: "relatedLinkUrl", widget: "string", required: false }
+      - { label: "תוכן המאמר", name: "body", widget: "markdown" }
+
+  - name: diagnosis
+    label: אבחון
+    folder: src/content/diagnosis
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: "כותרת האבחון", name: "title", widget: "string" }
+      - { label: "כותרת ל-SEO (Title)", name: "seoTitle", widget: "string" }
+      - { label: "תיאור ל-SEO (Description)", name: "seoDescription", widget: "text" }
+      - { label: "סדר הופעה", name: "order", widget: "number", default: 10, value_type: "int" }
+      - { label: "כותרת מקטע פרטים (אופציונלי)", name: "detailsHeading", widget: "string", required: false }
+      - { label: "טקסט קישור משלים (אופציונלי)", name: "relatedLinkText", widget: "string", required: false }
+      - { label: "כתובת קישור משלים (אופציונלי)", name: "relatedLinkUrl", widget: "string", required: false }
+      - { label: "תוכן העמוד", name: "body", widget: "markdown" }
+
+  - name: research
+    label: מחקר ופרסומי הערוץ
+    folder: src/content/research
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: "כותרת הפרסום", name: "title", widget: "string" }
+      - { label: "כותרת ל-SEO (Title)", name: "seoTitle", widget: "string" }
+      - { label: "תיאור ל-SEO (Description)", name: "seoDescription", widget: "text" }
+      - { label: "סדר הופעה", name: "order", widget: "number", default: 10, value_type: "int" }
+      - { label: "כותרת מקטע פרטים (אופציונלי)", name: "detailsHeading", widget: "string", required: false }
+      - { label: "טקסט קישור משלים (אופציונלי)", name: "relatedLinkText", widget: "string", required: false }
+      - { label: "כתובת קישור משלים (אופציונלי)", name: "relatedLinkUrl", widget: "string", required: false }
+      - { label: "תוכן העמוד", name: "body", widget: "markdown" }
