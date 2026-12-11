@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+const items = (await getCollection('research')).sort(
+  (a: CollectionEntry<'research'>, b: CollectionEntry<'research'>) =>
+    a.data.order - b.data.order
+);
+---
+
+<BaseLayout
+  title="מחקר ופרסומי הערוץ | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
+  description="מחקר ופרסומי הערוץ של מכון הלל – תכנים מקצועיים, מחקרים ופרסומים בתחומי הטיפול, האבחון וקידום הלמידה."
+>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>מחקר ופרסומי הערוץ</h1>
+    </div>
+
+    <div class="articles-grid">
+      {items.map((item: CollectionEntry<'research'>) => (
+        <a href={`/research/${item.id}`} class="article-btn">
+          <span>{item.data.title}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

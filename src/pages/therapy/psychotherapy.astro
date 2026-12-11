@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<BaseLayout
+  title="טיפול פסיכולוגי | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
+  description="טיפול פסיכולוגי מקצועי במכון הלל – ליווי רגשי, חיזוק חוסן וכלים מעשיים להתמודדות."
+>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>טיפול פסיכולוגי</h1>
+    </div>
+
+    <div class="prose-card">
+      <h2 class="details-title">פרטי השירות</h2>
+      <p>
+        בעמוד זה יוצג הפירוט המלא של שירות הטיפול הפסיכולוגי במכון הלל – תהליך העבודה, למי מתאים הטיפול ודרכי הפנייה.
+      </p>
+    </div>
+
+    <div class="actions-bar">
+      <a href="/therapy" class="more-details-pill">חזרה לעמוד טיפול</a>
+      <a href="/forms" class="more-details-pill">לטפסים ושאלונים</a>
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import site from '../data/site.json';
+---
+
+<BaseLayout
+  title="מכון הלל | המרכז הפסיכולוגי לקידום למידה – טיפול, אבחון ומחקר"
+  description="מכון הלל – המרכז הפסיכולוגי לקידום למידה. טיפול פסיכולוגי, הוראה מתקנת, אבחון פסיכו-דידקטי, אבחון פסיכודיאגנוסטי, אבחון דידקטי ופרסומי מחקר."
+>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>{site.siteName}</h1>
+    </div>
+
+    <div class="prose-card">
+      <h2>{site.tagline}</h2>
+      <p>
+        ברוכים הבאים למכון הלל – המרכז הפסיכולוגי לקידום למידה. כאן תוכלו למצוא מידע מסודר על תחומי הטיפול,
+        האבחון, הטפסים והמאמרים והפרסומים המקצועיים.
+      </p>
+    </div>
+
+    <div class="hub-links">
+      <a href="/therapy" class="hub-card">טיפול</a>
+      <a href="/diagnosis" class="hub-card">אבחון</a>
+      <a href="/research" class="hub-card">מחקר ופרסומי הערוץ</a>
+      <a href="/forms" class="hub-card">טפסים</a>
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

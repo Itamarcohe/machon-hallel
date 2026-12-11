@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import site from '../../data/site.json';
+---
+
+<BaseLayout
+  title="הוראה מתקנת | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
+  description="הוראה מתקנת וטפסים נלווים במכון הלל – פיתוח אסטרטגיות למידה, חיזוק מיומנויות בסיס וקידום הישגים."
+>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>הוראה מתקנת</h1>
+    </div>
+
+    <div class="articles-grid">
+      {site.forms.map((form) => (
+        <a href={form.file} target="_blank" rel="noopener noreferrer" class="article-btn">
+          <span>{form.title}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

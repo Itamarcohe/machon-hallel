@@ -1,0 +1,95 @@
+---
+import site from '../data/site.json';
+---
+
+<footer>
+  <div class="footer-inner">
+    <h2 class="contact-title">יצירת קשר</h2>
+    <div class="contact-links">
+      <a href={`mailto:${site.email}`} class="contact-btn">Email</a>
+      <a href={site.whatsappChannelUrl} target="_blank" rel="noopener noreferrer" class="contact-btn channel-btn">
+        למעקב אחר הערוץ שלנו בוואטסאפ
+      </a>
+      <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="contact-btn">WhatsApp</a>
+    </div>
+
+    <nav class="legal-links" aria-label="מידע משפטי ונגישות">
+      <a href="/accessibility">הצהרת נגישות</a>
+      <a href="/privacy">מדיניות פרטיות</a>
+    </nav>
+  </div>
+
+  <div class="wave-bar-bottom" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,120 L1440,120 L1440,25 C1150,-5 900,55 560,28 C280,5 110,40 0,18 Z" fill="#8AAEA4" fill-opacity="0.45"></path>
+      <path d="M0,120 L1440,120 L1440,52 C1120,16 820,78 480,46 C240,24 95,64 0,42 Z" fill="#658A7E" fill-opacity="0.75"></path>
+      <path d="M0,120 L1440,120 L1440,80 C1080,52 760,98 390,74 C190,60 80,88 0,72 Z" fill="#498579"></path>
+    </svg>
+  </div>
+</footer>
+
+<div class="a11y-widget" dir="rtl">
+  <button
+    type="button"
+    id="a11yToggle"
+    class="a11y-btn"
+    aria-expanded="false"
+    aria-controls="a11yPanel"
+    aria-label="פתיחת תפריט נגישות"
+  >
+    נגישות
+  </button>
+  <div id="a11yPanel" class="a11y-panel" hidden role="region" aria-label="אפשרויות נגישות">
+    <div class="a11y-title">התאמות נגישות</div>
+    <button type="button" data-a11y-cls="a11y-large-text">הגדלת טקסט</button>
+    <button type="button" data-a11y-cls="a11y-high-contrast">ניגודיות גבוהה</button>
+    <button type="button" data-a11y-cls="a11y-underline-links">הדגשת קישורים</button>
+    <button type="button" data-a11y-cls="a11y-no-motion">עצירת הנפשות</button>
+    <button type="button" id="a11yReset">איפוס הגדרות</button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const toggle = document.getElementById('a11yToggle');
+    const panel = document.getElementById('a11yPanel');
+    const reset = document.getElementById('a11yReset');
+    const allClasses = ['a11y-large-text', 'a11y-high-contrast', 'a11y-underline-links', 'a11y-no-motion'];
+
+    allClasses.forEach((cls) => {
+      if (localStorage.getItem(cls) === '1') {
+        document.documentElement.classList.add(cls);
+      }
+    });
+
+    toggle?.addEventListener('click', () => {
+      const next = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(next));
+      if (panel) panel.hidden = !next;
+    });
+
+    document.querySelectorAll('[data-a11y-cls]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cls = btn.getAttribute('data-a11y-cls');
+        if (!cls) return;
+        const active = document.documentElement.classList.toggle(cls);
+        localStorage.setItem(cls, active ? '1' : '0');
+      });
+    });
+
+    reset?.addEventListener('click', () => {
+      allClasses.forEach((cls) => {
+        document.documentElement.classList.remove(cls);
+        localStorage.removeItem(cls);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panel && !panel.hidden) {
+        panel.hidden = true;
+        toggle?.setAttribute('aria-expanded', 'false');
+        toggle?.focus();
+      }
+    });
+  })();
+</script>

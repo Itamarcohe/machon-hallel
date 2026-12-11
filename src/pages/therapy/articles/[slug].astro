@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const items = await getCollection('therapy-articles');
+  return items.map((item: CollectionEntry<'therapy-articles'>) => ({
+    params: { slug: item.id },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: CollectionEntry<'therapy-articles'>;
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+---
+
+<BaseLayout title={item.data.seoTitle} description={item.data.seoDescription}>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>{item.data.title}</h1>
+    </div>
+
+    <article class="prose-card">
+      <Content />
+    </article>
+
+    <div class="actions-bar">
+      <a href="/therapy/articles" class="more-details-pill">לכל המאמרים הטיפוליים</a>
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

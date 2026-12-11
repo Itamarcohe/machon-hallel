@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<BaseLayout
+  title="טיפול פסיכולוגי, הוראה מתקנת וטפסים | מכון הלל"
+  description="מרכז הטיפול של מכון הלל: טיפול פסיכולוגי, הוראה מתקנת, מאמרים טיפוליים וטפסים להורדה."
+>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>טיפול</h1>
+    </div>
+
+    <div class="hub-links">
+      <a href="/therapy/psychotherapy" class="hub-card">טיפול פסיכולוגי</a>
+      <a href="/therapy/remedial-teaching" class="hub-card">הוראה מתקנת</a>
+      <a href="/therapy/articles" class="hub-card">מאמרים טיפוליים</a>
+      <a href="/forms" class="hub-card">טפסים</a>
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

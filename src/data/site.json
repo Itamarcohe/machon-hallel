@@ -1,0 +1,35 @@
+{
+  "siteName": "מכון הלל - המרכז הפסיכולוגי לקידום למידה",
+  "shortName": "מכון הלל",
+  "subtitle": "המרכז הפסיכולוגי לקידום למידה",
+  "tagline": "טיפול, אבחון ומחקר",
+  "email": "eladcohen343@gmail.com",
+  "phoneDisplay": "054-2421710",
+  "phoneIntl": "+972542421710",
+  "whatsappUrl": "https://wa.me/972542421710",
+  "whatsappChannelUrl": "https://whatsapp.com/channel/0029VaznDMTGJP8Iik5FM527",
+  "logoUrl": "https://static.wixstatic.com/media/4d31bf_de2de3e6addf4ac9a0edb5e9f88b8340~mv2.png",
+  "ga4Id": "",
+  "forms": [
+    {
+      "title": "אישור להתערבות טיפולית",
+      "file": "https://1a9f349a-3db4-44d4-b302-39b34e4d3216.filesusr.com/ugd/4d31bf_bf2af46f28a247d4910c4c71b9119064.pdf"
+    },
+    {
+      "title": "אישור ויתור סודיות",
+      "file": "https://4d31bfc5-96eb-4e22-b1b4-840060adfbf9.usrfiles.com/ugd/4d31bf_1441911758ac4f5396c897d9a1017823.pdf"
+    },
+    {
+      "title": "שאלון הורים - מורחב",
+      "file": "https://1a9f349a-3db4-44d4-b302-39b34e4d3216.filesusr.com/ugd/4d31bf_b6c63d26fca5429a840cf918768a47f2.pdf"
+    },
+    {
+      "title": "שאלון הורים - בני נוער",
+      "file": "https://1a9f349a-3db4-44d4-b302-39b34e4d3216.filesusr.com/ugd/4d31bf_83ad9ad8327342099a6285674447b822.pdf"
+    },
+    {
+      "title": "שאלון מורים",
+      "file": "https://1a9f349a-3db4-44d4-b302-39b34e4d3216.filesusr.com/ugd/4d31bf_94b784dfe6144b519cd693f6a9cf67fd.pdf"
+    }
+  ]
+}

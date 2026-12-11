@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+const articles = (await getCollection('therapy-articles')).sort(
+  (a: CollectionEntry<'therapy-articles'>, b: CollectionEntry<'therapy-articles'>) =>
+    a.data.order - b.data.order
+);
+---
+
+<BaseLayout
+  title="מאמרים טיפוליים | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
+  description="מאמרים טיפוליים ממכון הלל: זיהוי ושינוי מחשבות מכשילות, רשימת רגשות, מודל אפר״ת, מנגנוני הגנה והקשבה פעילה."
+>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>מאמרים טיפוליים</h1>
+    </div>
+
+    <div class="articles-grid">
+      {articles.map((item: CollectionEntry<'therapy-articles'>) => (
+        <a href={`/therapy/articles/${item.id}`} class="article-btn">
+          <span>{item.data.title}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

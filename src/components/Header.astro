@@ -1,0 +1,131 @@
+---
+import site from '../data/site.json';
+const pathname = Astro.url.pathname;
+---
+
+<div class="wave-bar-top" aria-hidden="true">
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <path d="M0,0 L1440,0 L1440,95 C1150,125 900,65 560,92 C280,115 110,80 0,102 Z" fill="#8AAEA4" fill-opacity="0.45"></path>
+    <path d="M0,0 L1440,0 L1440,68 C1120,104 820,42 480,74 C240,96 95,56 0,78 Z" fill="#658A7E" fill-opacity="0.75"></path>
+    <path d="M0,0 L1440,0 L1440,40 C1080,68 760,22 390,46 C190,60 80,32 0,48 Z" fill="#498579"></path>
+  </svg>
+</div>
+
+<div class="hero-wrapper">
+  <header>
+    <button
+      type="button"
+      class="mobile-hamburger-btn"
+      id="mobileMenuBtn"
+      aria-label="פתיחת תפריט ניווט"
+      aria-expanded="false"
+      aria-controls="mainNavOverlay"
+    >
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+
+    <a href="/" class="brand-logo-wrap" title="חזרה לדף הבית - מכון הלל">
+      <img class="brand-logo" src={site.logoUrl} alt="לוגו מכון הלל - המרכז הפסיכולוגי לקידום למידה" />
+    </a>
+
+    <div class="header-center-stack">
+      <a href="/" class="brand-titles">
+        <span class="brand-main-title">{site.shortName}</span>
+        <span class="brand-sub-title">{site.subtitle}</span>
+        <span class="brand-mobile-tagline">{site.tagline}</span>
+      </a>
+
+      <nav class="nav-overlay" id="mainNavOverlay" aria-label="ניווט ראשי">
+        <button type="button" class="mobile-overlay-close" id="mobileCloseBtn" aria-label="סגירת תפריט">✕</button>
+
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <div class="nav-item-row">
+              <a href="/therapy" class="nav-link" aria-current={pathname.startsWith('/therapy') ? 'page' : undefined}>טיפול</a>
+              <button type="button" class="sub-toggle-btn" data-sub="sub-therapy" aria-expanded="false" aria-label="פתיחת תת תפריט טיפול">+</button>
+            </div>
+            <ul class="dropdown" id="sub-therapy">
+              <li><a href="/therapy/psychotherapy">טיפול פסיכולוגי</a></li>
+              <li><a href="/therapy/remedial-teaching">הוראה מתקנת</a></li>
+              <li><a href="/therapy/articles">מאמרים טיפוליים</a></li>
+              <li><a href="/forms">טפסים</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item">
+            <div class="nav-item-row">
+              <a href="/diagnosis" class="nav-link" aria-current={pathname.startsWith('/diagnosis') ? 'page' : undefined}>אבחון</a>
+              <button type="button" class="sub-toggle-btn" data-sub="sub-diagnosis" aria-expanded="false" aria-label="פתיחת תת תפריט אבחון">+</button>
+            </div>
+            <ul class="dropdown" id="sub-diagnosis">
+              <li><a href="/diagnosis/psychodidactic">אבחון פסיכו-דידקטי</a></li>
+              <li><a href="/diagnosis/psychodiagnosis">אבחון פסיכודיאגנוסטי</a></li>
+              <li><a href="/diagnosis/didacticevaluation">אבחון דידקטי</a></li>
+              <li><a href="/diagnosis/idf-opinion">חוות דעת פסיכולוגית לקראת גיוס</a></li>
+              <li><a href="/diagnosis/psychometric">תיקוף התאמות לבחינה הפסיכומטרית</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item">
+            <div class="nav-item-row">
+              <a href="/research" class="nav-link" aria-current={pathname.startsWith('/research') ? 'page' : undefined}>מחקר ופרסומי הערוץ</a>
+              <button type="button" class="sub-toggle-btn" data-sub="sub-research" aria-expanded="false" aria-label="פתיחת תת תפריט מחקר">+</button>
+            </div>
+            <ul class="dropdown" id="sub-research">
+              <li><a href="/research/emotional-regulation">ויסות רגשי</a></li>
+              <li><a href="/research/act-glossary">מונחון תרפיית קבלה ומחויבות (ACT)</a></li>
+              <li><a href="/research/thoughts-guests">המחשבות הן רק אורחות מבט מטא-קוגניטיבי ע</a></li>
+              <li><a href="/research/test-anxiety">חרדת בחינות</a></li>
+              <li><a href="/research/adhd-page">הפרעת קשב וריכוז</a></li>
+              <li><a href="/research/cognitive-distortions">עיוותי חשיבה</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+</div>
+
+<script is:inline>
+  (function () {
+    const openBtn = document.getElementById('mobileMenuBtn');
+    const closeBtn = document.getElementById('mobileCloseBtn');
+    const overlay = document.getElementById('mainNavOverlay');
+
+    function closeMenu() {
+      overlay?.classList.remove('mobile-open');
+      openBtn?.setAttribute('aria-expanded', 'false');
+      document.querySelectorAll('.dropdown.sub-open').forEach((s) => s.classList.remove('sub-open'));
+      document.querySelectorAll('.sub-toggle-btn').forEach((b) => {
+        b.textContent = '+';
+        b.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    openBtn?.addEventListener('click', () => {
+      const isOpen = overlay?.classList.toggle('mobile-open');
+      openBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+    });
+
+    closeBtn?.addEventListener('click', closeMenu);
+
+    document.querySelectorAll('.sub-toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const subId = btn.getAttribute('data-sub');
+        const sub = subId ? document.getElementById(subId) : null;
+        if (sub) {
+          const opened = sub.classList.toggle('sub-open');
+          btn.textContent = opened ? '−' : '+';
+          btn.setAttribute('aria-expanded', String(opened));
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+  })();
+</script>
