@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import site from '../../data/site.json';
+---
+
+<BaseLayout
+  title="הדרכת הורים וייעוץ הורי אצל פסיכולוג | מכון הלל"
+  description="הדרכת הורים וייעוץ הורי עם פסיכולוג במכון הלל. כלים מעשיים להצבת גבולות ולהתמודדות עם התפרצויות זעם, הפרעות קשב וגיל ההתבגרות להחזרת השקט הביתה."
+>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>הדרכת הורים לילדים ומתבגרים</h1>
+    </div>
+
+    <article class="prose-card">
+      <p>
+        כשהשגרה בבית הופכת למאבק יומיומי סביב גבולות או מסכים, קל מאוד להרגיש מותשים. לפעמים הקושי עולה סביב
+        התפרצויות זעם ולפעמים סביב הפרעת קשב או סערות גיל ההתבגרות. במכון הלל אנחנו מציעים הדרכת הורים וייעוץ
+        הורי אצל פסיכולוג בלי הטפות ובלי רגשות אשם. לא פעם שינוי קטן ומדויק בתגובה שלכם משנה את כל האווירה בבית
+        גם כשהילד עצמו לא רוצה להגיע לטיפול.
+      </p>
+
+      <h2>איך נראה התהליך אצלנו?</h2>
+      <ol>
+        <li>
+          <strong>מבינים מה קורה בבית:</strong> פגישת היכרות שבה שומעים את הסיפור שלכם ומגדירים יחד מטרות ברורות.
+        </li>
+        <li>
+          <strong>בונים פתרונות לשגרה:</strong> מקבלים כלים פשוטים ומעשיים לתקשורת רגועה ולבניית סמכות הורית יציבה ברגעי משבר.
+        </li>
+        <li>
+          <strong>מיישמים ומדייקים מהשטח:</strong> מתרגלים בבית וחוזרים עם שאלות אמיתיות מהיומיום עד שהשקט הופך לטבעי.
+        </li>
+      </ol>
+
+      <p>
+        מתלבטים אם להסתפק בהדרכת הורים או לשלב גם טיפול רגשי לילד?
+        <a href="/therapy/psychotherapy">נבדוק את זה יחד כבר בפגישה הראשונה</a>.
+      </p>
+
+      <h2>רוצים להחזיר את השקט הביתה?</h2>
+      <p>
+        שיחה קצרה תעזור לעשות סדר בדברים ולהבין מה באמת יעבוד אצלכם עכשיו.
+      </p>
+
+      <div class="actions-bar">
+        <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="contact-btn channel-btn">
+          לתיאום שיחת היכרות
+        </a>
+        <a href={`tel:${site.phoneIntl}`} class="more-details-pill">
+          חיוג: <span dir="ltr">{site.phoneDisplay}</span>
+        </a>
+      </div>
+    </article>
+
+    <div class="actions-bar">
+      <a href="/therapy" class="more-details-pill">חזרה לעמוד טיפול</a>
+      <a href="/forms" class="more-details-pill">לטפסים ושאלונים</a>
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import site from '../../data/site.json';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -30,6 +31,15 @@ const { Content } = await render(item);
 
     <article class="prose-card">
       <Content />
+
+      <div class="actions-bar">
+        <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="contact-btn channel-btn">
+          לתיאום שיחת היכרות
+        </a>
+        <a href={`tel:${site.phoneIntl}`} class="more-details-pill">
+          חיוג: <span dir="ltr">{site.phoneDisplay}</span>
+        </a>
+      </div>
     </article>
 
     <div class="actions-bar">

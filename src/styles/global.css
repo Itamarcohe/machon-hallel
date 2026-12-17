@@ -762,3 +762,165 @@ html.a11y-no-motion *::after {
   .contact-btn { width: 100%; text-align: center; }
   .wave-bar-bottom { height: 36px; }
 }
+
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+.brand-logo {
+  height: 160px;
+  width: auto;
+}
+
+@media (max-width: 768px) {
+  .brand-logo {
+    height: 56px;
+    width: auto;
+  }
+}
+
+/* מניעת גלילה אופקית והתאמת מדיה */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+svg,
+iframe {
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .brand-sub-title {
+    white-space: normal;
+  }
+}
+
+/* תיקון מצב ניגודיות גבוהה */
+html.a11y-high-contrast :focus-visible {
+  outline-color: #00ffff;
+}
+
+html.a11y-high-contrast .hub-card::before {
+  background: #00ffff;
+}
+
+html.a11y-high-contrast .brand-mobile-tagline {
+  color: #00ffff;
+}
+
+html.a11y-high-contrast .prose-card a {
+  color: #00ffff;
+  text-decoration: underline;
+}
+
+html.a11y-high-contrast .section-banner,
+html.a11y-high-contrast .contact-btn.channel-btn,
+html.a11y-high-contrast .top-pill-link,
+html.a11y-high-contrast .nav-link:hover,
+html.a11y-high-contrast .nav-link:focus,
+html.a11y-high-contrast .nav-link[aria-current="page"],
+html.a11y-high-contrast .hub-card:hover,
+html.a11y-high-contrast .article-btn:hover,
+html.a11y-high-contrast .more-details-pill:hover,
+html.a11y-high-contrast .contact-btn:hover,
+html.a11y-high-contrast .dropdown li a:hover,
+html.a11y-high-contrast .dropdown li a:focus,
+html.a11y-high-contrast .skip-link {
+  background: #000000;
+  color: #ffff00;
+  border: 2px solid #00ffff;
+}
+
+html.a11y-high-contrast .section-banner h1 {
+  color: #ffff00;
+}
+
+html.a11y-high-contrast .article-btn::after,
+html.a11y-high-contrast .article-btn:hover::after {
+  color: #ffff00;
+  background-color: #000000;
+  border: 1px solid #ffff00;
+}
+
+html.a11y-high-contrast .a11y-btn {
+  background: #00ffff;
+  color: #000000;
+  border-color: #ffff00;
+}
+
+html.a11y-high-contrast .a11y-panel {
+  background: #000000;
+  color: #ffff00;
+  border-color: #00ffff;
+}
+
+html.a11y-high-contrast .a11y-panel button {
+  background: #111111;
+  color: #ffff00;
+  border-color: #ffff00;
+}
+
+html.a11y-high-contrast .nav-overlay {
+  background: #000000;
+}
+
+html.a11y-high-contrast .mobile-overlay-close,
+html.a11y-high-contrast .nav-overlay .nav-link,
+html.a11y-high-contrast .nav-overlay .sub-toggle-btn,
+html.a11y-high-contrast .nav-overlay .dropdown li a {
+  color: #ffff00;
+}
+
+html.a11y-high-contrast .nav-overlay .nav-link:hover,
+html.a11y-high-contrast .nav-overlay .nav-link:focus,
+html.a11y-high-contrast .nav-overlay .nav-link[aria-current="page"],
+html.a11y-high-contrast .nav-overlay .dropdown li a:hover {
+  background: #ffff00;
+  color: #000000;
+  border-color: #00ffff;
+}
+
+html.a11y-high-contrast .mobile-hamburger-btn .bar {
+  background-color: #ffff00;
+}
+
+/* קיבוע כפתור הנגישות וסימון התאמה פעילה */
+.a11y-widget {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.a11y-panel {
+  margin-top: 0;
+}
+
+.a11y-panel button[aria-pressed="true"] {
+  background: var(--teal-accent);
+  color: #ffffff;
+  border-color: var(--teal-accent);
+}
+
+html.a11y-high-contrast .a11y-panel button[aria-pressed="true"] {
+  background: #00ffff;
+  color: #000000;
+  border-color: #ffff00;
+}

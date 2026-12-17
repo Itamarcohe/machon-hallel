@@ -6,6 +6,9 @@ import site from '../data/site.json';
   <div class="footer-inner">
     <h2 class="contact-title">יצירת קשר</h2>
     <div class="contact-links">
+      <a href={`tel:${site.phoneIntl}`} class="contact-btn">
+        טלפון: <span dir="ltr">{site.phoneDisplay}</span>
+      </a>
       <a href={`mailto:${site.email}`} class="contact-btn">Email</a>
       <a href={site.whatsappChannelUrl} target="_blank" rel="noopener noreferrer" class="contact-btn channel-btn">
         למעקב אחר הערוץ שלנו בוואטסאפ
@@ -41,10 +44,10 @@ import site from '../data/site.json';
   </button>
   <div id="a11yPanel" class="a11y-panel" hidden role="region" aria-label="אפשרויות נגישות">
     <div class="a11y-title">התאמות נגישות</div>
-    <button type="button" data-a11y-cls="a11y-large-text">הגדלת טקסט</button>
-    <button type="button" data-a11y-cls="a11y-high-contrast">ניגודיות גבוהה</button>
-    <button type="button" data-a11y-cls="a11y-underline-links">הדגשת קישורים</button>
-    <button type="button" data-a11y-cls="a11y-no-motion">עצירת הנפשות</button>
+    <button type="button" data-a11y-cls="a11y-large-text" aria-pressed="false">הגדלת טקסט</button>
+    <button type="button" data-a11y-cls="a11y-high-contrast" aria-pressed="false">ניגודיות גבוהה</button>
+    <button type="button" data-a11y-cls="a11y-underline-links" aria-pressed="false">הדגשת קישורים</button>
+    <button type="button" data-a11y-cls="a11y-no-motion" aria-pressed="false">עצירת הנפשות</button>
     <button type="button" id="a11yReset">איפוס הגדרות</button>
   </div>
 </div>
@@ -54,13 +57,23 @@ import site from '../data/site.json';
     const toggle = document.getElementById('a11yToggle');
     const panel = document.getElementById('a11yPanel');
     const reset = document.getElementById('a11yReset');
+    const clsButtons = document.querySelectorAll('[data-a11y-cls]');
     const allClasses = ['a11y-large-text', 'a11y-high-contrast', 'a11y-underline-links', 'a11y-no-motion'];
+
+    function syncPressed() {
+      clsButtons.forEach((btn) => {
+        const cls = btn.getAttribute('data-a11y-cls');
+        const active = cls ? document.documentElement.classList.contains(cls) : false;
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
 
     allClasses.forEach((cls) => {
       if (localStorage.getItem(cls) === '1') {
         document.documentElement.classList.add(cls);
       }
     });
+    syncPressed();
 
     toggle?.addEventListener('click', () => {
       const next = toggle.getAttribute('aria-expanded') !== 'true';
@@ -68,12 +81,13 @@ import site from '../data/site.json';
       if (panel) panel.hidden = !next;
     });
 
-    document.querySelectorAll('[data-a11y-cls]').forEach((btn) => {
+    clsButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const cls = btn.getAttribute('data-a11y-cls');
         if (!cls) return;
         const active = document.documentElement.classList.toggle(cls);
         localStorage.setItem(cls, active ? '1' : '0');
+        syncPressed();
       });
     });
 
@@ -82,6 +96,7 @@ import site from '../data/site.json';
         document.documentElement.classList.remove(cls);
         localStorage.removeItem(cls);
       });
+      syncPressed();
     });
 
     document.addEventListener('keydown', (e) => {

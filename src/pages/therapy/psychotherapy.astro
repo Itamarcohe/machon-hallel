@@ -2,25 +2,61 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import site from '../../data/site.json';
 ---
 
 <BaseLayout
-  title="טיפול פסיכולוגי | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
-  description="טיפול פסיכולוגי מקצועי במכון הלל – ליווי רגשי, חיזוק חוסן וכלים מעשיים להתמודדות."
+  title="טיפול רגשי ופסיכולוגי לילדים ונוער (CBT) | מכון הלל"
+  description="מחפשים טיפול רגשי או פסיכולוג ילדים ונוער? במכון הלל תקבלו טיפול CBT ממוקד לחרדות ולוויסות רגשי עם כלים מעשיים וליווי צמוד להורים."
 >
   <Header slot="header" />
 
   <div class="content-surface">
     <div class="section-banner">
-      <h1>טיפול פסיכולוגי</h1>
+      <h1>טיפול רגשי ופסיכולוגי לילדים ונוער</h1>
     </div>
 
-    <div class="prose-card">
-      <h2 class="details-title">פרטי השירות</h2>
+    <article class="prose-card">
       <p>
-        בעמוד זה יוצג הפירוט המלא של שירות הטיפול הפסיכולוגי במכון הלל – תהליך העבודה, למי מתאים הטיפול ודרכי הפנייה.
+        כשילד או מתבגר מתמודד עם חרדה או עומס רגשי, כל הבית מרגיש את זה. לפעמים הקושי מתבטא בכעסים או בירידה
+        בביטחון העצמי ולפעמים בהימנעות חברתית. במכון הלל אנחנו פוגשים אותו בגובה העיניים ובקצב שלו. הטיפול
+        הפסיכולוגי ממוקד ומבוסס על שיטות מוכחות כמו CBT וטיפול במשברים וטראומה. המטרה שלנו פשוטה: לתת לו ולכם
+        כלים אמיתיים שמקלים על היומיום.
       </p>
-    </div>
+
+      <h2>איך נראה התהליך אצלנו?</h2>
+      <ol>
+        <li>
+          <strong>מתחילים בפגישה איתכם:</strong> מקשיבים לסיפור המלא של הילד ומגדירים יחד לאן רוצים להגיע.
+        </li>
+        <li>
+          <strong>מפגשים שבועיים עם הילד:</strong> שיחה פתוחה ותרגול מעשי שמותאמים בדיוק לגיל ולאופי שלו.
+        </li>
+        <li>
+          <strong>ליווי שוטף להורים:</strong> ממשיכים יחד ב<a href="/therapy/parent-guidance">הדרכת הורים</a> ושומרים
+          על קשר ישיר עם בית הספר או הגן לפי הצורך.
+        </li>
+      </ol>
+
+      <p>
+        לא בטוחים אם הילד זקוק לטיפול רגשי או דווקא לאבחון?
+        <a href="/diagnosis">נבדוק את זה יחד כבר בפגישה הראשונה</a>.
+      </p>
+
+      <h2>מתלבטים אם לפנות?</h2>
+      <p>
+        שיחה קצרה תעזור לעשות סדר בדברים ולהבין מה באמת מתאים לילד שלכם עכשיו.
+      </p>
+
+      <div class="actions-bar">
+        <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="contact-btn channel-btn">
+          לתיאום שיחת היכרות
+        </a>
+        <a href={`tel:${site.phoneIntl}`} class="more-details-pill">
+          חיוג: <span dir="ltr">{site.phoneDisplay}</span>
+        </a>
+      </div>
+    </article>
 
     <div class="actions-bar">
       <a href="/therapy" class="more-details-pill">חזרה לעמוד טיפול</a>

@@ -1,6 +1,18 @@
 ---
 import site from '../data/site.json';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
 const pathname = Astro.url.pathname;
+
+const diagnoses = (await getCollection('diagnosis')).sort(
+  (a: CollectionEntry<'diagnosis'>, b: CollectionEntry<'diagnosis'>) =>
+    a.data.order - b.data.order
+);
+
+const researchItems = (await getCollection('research')).sort(
+  (a: CollectionEntry<'research'>, b: CollectionEntry<'research'>) =>
+    a.data.order - b.data.order
+);
 ---
 
 <div class="wave-bar-top" aria-hidden="true">
@@ -48,6 +60,7 @@ const pathname = Astro.url.pathname;
             </div>
             <ul class="dropdown" id="sub-therapy">
               <li><a href="/therapy/psychotherapy">טיפול פסיכולוגי</a></li>
+              <li><a href="/therapy/parent-guidance">הדרכת הורים</a></li>
               <li><a href="/therapy/remedial-teaching">הוראה מתקנת</a></li>
               <li><a href="/therapy/articles">מאמרים טיפוליים</a></li>
               <li><a href="/forms">טפסים</a></li>
@@ -60,11 +73,9 @@ const pathname = Astro.url.pathname;
               <button type="button" class="sub-toggle-btn" data-sub="sub-diagnosis" aria-expanded="false" aria-label="פתיחת תת תפריט אבחון">+</button>
             </div>
             <ul class="dropdown" id="sub-diagnosis">
-              <li><a href="/diagnosis/psychodidactic">אבחון פסיכו-דידקטי</a></li>
-              <li><a href="/diagnosis/psychodiagnosis">אבחון פסיכודיאגנוסטי</a></li>
-              <li><a href="/diagnosis/didacticevaluation">אבחון דידקטי</a></li>
-              <li><a href="/diagnosis/idf-opinion">חוות דעת פסיכולוגית לקראת גיוס</a></li>
-              <li><a href="/diagnosis/psychometric">תיקוף התאמות לבחינה הפסיכומטרית</a></li>
+              {diagnoses.map((item: CollectionEntry<'diagnosis'>) => (
+                <li><a href={`/diagnosis/${item.id}`}>{item.data.title}</a></li>
+              ))}
             </ul>
           </li>
 
@@ -74,12 +85,9 @@ const pathname = Astro.url.pathname;
               <button type="button" class="sub-toggle-btn" data-sub="sub-research" aria-expanded="false" aria-label="פתיחת תת תפריט מחקר">+</button>
             </div>
             <ul class="dropdown" id="sub-research">
-              <li><a href="/research/emotional-regulation">ויסות רגשי</a></li>
-              <li><a href="/research/act-glossary">מונחון תרפיית קבלה ומחויבות (ACT)</a></li>
-              <li><a href="/research/thoughts-guests">המחשבות הן רק אורחות מבט מטא-קוגניטיבי ע</a></li>
-              <li><a href="/research/test-anxiety">חרדת בחינות</a></li>
-              <li><a href="/research/adhd-page">הפרעת קשב וריכוז</a></li>
-              <li><a href="/research/cognitive-distortions">עיוותי חשיבה</a></li>
+              {researchItems.map((item: CollectionEntry<'research'>) => (
+                <li><a href={`/research/${item.id}`}>{item.data.title}</a></li>
+              ))}
             </ul>
           </li>
         </ul>

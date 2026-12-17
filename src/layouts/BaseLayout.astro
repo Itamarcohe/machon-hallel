@@ -12,6 +12,7 @@ const { title, description, schemaExtra } = Astro.props;
 const baseSite = Astro.site?.toString() || 'https://machon-hallel.co.il';
 const cleanPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonicalURL = new URL(cleanPath, baseSite).toString();
+const logoAbsUrl = new URL(site.logoUrl, baseSite).toString();
 
 const businessSchema = {
   '@context': 'https://schema.org',
@@ -20,7 +21,7 @@ const businessSchema = {
   url: baseSite,
   telephone: site.phoneIntl,
   email: site.email,
-  logo: site.logoUrl,
+  logo: logoAbsUrl,
 };
 ---
 
@@ -32,6 +33,8 @@ const businessSchema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="he_IL" />
@@ -39,6 +42,7 @@ const businessSchema = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content={site.siteName} />
+    <meta property="og:image" content={logoAbsUrl} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -6,22 +6,27 @@ import site from '../../data/site.json';
 ---
 
 <BaseLayout
-  title="הוראה מתקנת | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
-  description="הוראה מתקנת וטפסים נלווים במכון הלל – פיתוח אסטרטגיות למידה, חיזוק מיומנויות בסיס וקידום הישגים."
+  title="הוראה מותאמת | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
+  description="הוראה מותאמת (הוראה מתקנת) במכון הלל – פיתוח אסטרטגיות למידה, חיזוק מיומנויות בסיס וטפסים נלווים."
 >
   <Header slot="header" />
 
   <div class="content-surface">
     <div class="section-banner">
-      <h1>הוראה מתקנת</h1>
+      <h1>הוראה מותאמת</h1>
     </div>
 
+    <h2 class="details-title">טפסים ושאלונים נלווים</h2>
     <div class="articles-grid">
       {site.forms.map((form) => (
         <a href={form.file} target="_blank" rel="noopener noreferrer" class="article-btn">
           <span>{form.title}</span>
         </a>
       ))}
+    </div>
+
+    <div class="actions-bar">
+      <a href="/therapy" class="more-details-pill">חזרה לעמוד טיפול</a>
     </div>
   </div>
 
