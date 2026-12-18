@@ -4,11 +4,6 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 const pathname = Astro.url.pathname;
 
-const diagnoses = (await getCollection('diagnosis')).sort(
-  (a: CollectionEntry<'diagnosis'>, b: CollectionEntry<'diagnosis'>) =>
-    a.data.order - b.data.order
-);
-
 const researchItems = (await getCollection('research')).sort(
   (a: CollectionEntry<'research'>, b: CollectionEntry<'research'>) =>
     a.data.order - b.data.order
@@ -61,9 +56,9 @@ const researchItems = (await getCollection('research')).sort(
             <ul class="dropdown" id="sub-therapy">
               <li><a href="/therapy/psychotherapy">טיפול פסיכולוגי</a></li>
               <li><a href="/therapy/parent-guidance">הדרכת הורים</a></li>
-              <li><a href="/therapy/remedial-teaching">הוראה מתקנת</a></li>
-              <li><a href="/therapy/articles">מאמרים טיפוליים</a></li>
-              <li><a href="/forms">טפסים</a></li>
+              <li><a href="/therapy/remedial-teaching">הוראה מותאמת</a></li>
+              <li><a href="/therapy/speech-therapy">קלינאית תקשורת</a></li>
+              <li><a href="/therapy/occupational-therapy">ריפוי בעיסוק</a></li>
             </ul>
           </li>
 
@@ -73,9 +68,12 @@ const researchItems = (await getCollection('research')).sort(
               <button type="button" class="sub-toggle-btn" data-sub="sub-diagnosis" aria-expanded="false" aria-label="פתיחת תת תפריט אבחון">+</button>
             </div>
             <ul class="dropdown" id="sub-diagnosis">
-              {diagnoses.map((item: CollectionEntry<'diagnosis'>) => (
-                <li><a href={`/diagnosis/${item.id}`}>{item.data.title}</a></li>
-              ))}
+              <li><a href="/diagnosis/asd-assessment">אבחון פסיכולוגי לבירור רצף האוטיזם (ASD)</a></li>
+              <li><a href="/diagnosis/psychodiagnosis">אבחון פסיכודיאגנוסטי</a></li>
+              <li><a href="/diagnosis/psychodidactic">אבחון פסיכו-דידקטי</a></li>
+              <li><a href="/diagnosis/didacticevaluation">אבחון דידקטי</a></li>
+              <li><a href="/diagnosis/kindergarten-readiness">אבחון בשלות / הדלגה לילדי גן</a></li>
+              <li><a href="/diagnosis/idf-opinion">חוות דעת פסיכולוגית לקראת גיוס</a></li>
             </ul>
           </li>
 

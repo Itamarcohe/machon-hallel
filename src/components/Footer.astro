@@ -1,20 +1,120 @@
 ---
 import site from '../data/site.json';
+
+const pathname = Astro.url.pathname;
+const isInternal = pathname.startsWith('/therapy') || pathname.startsWith('/diagnosis');
+const whatsappWithText = `${site.whatsappUrl}?text=${encodeURIComponent('שלום, אשמח לפרטים נוספים ממכון הלל')}`;
 ---
 
 <footer>
   <div class="footer-inner">
-    <h2 class="contact-title">יצירת קשר</h2>
-    <div class="contact-links">
-      <a href={`tel:${site.phoneIntl}`} class="contact-btn">
-        טלפון: <span dir="ltr">{site.phoneDisplay}</span>
-      </a>
-      <a href={`mailto:${site.email}`} class="contact-btn">Email</a>
-      <a href={site.whatsappChannelUrl} target="_blank" rel="noopener noreferrer" class="contact-btn channel-btn">
-        למעקב אחר הערוץ שלנו בוואטסאפ
-      </a>
-      <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="contact-btn">WhatsApp</a>
-    </div>
+    <section
+      class:list={['mh-contact', { 'mh-contact--internal': isInternal }]}
+      aria-labelledby="mh-contact-title"
+      dir="rtl"
+    >
+      <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+        <defs>
+          <linearGradient id="mh-teal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#326B60" />
+            <stop offset="100%" stop-color="#658A7E" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <h2 id="mh-contact-title" class="mh-contact__title">יצירת קשר</h2>
+
+      <!-- שורה 1: פנייה אישית (מופיעה בדף הבית ובכל הדפים הפנימיים) -->
+      <div class="mh-contact__row">
+        <a
+          class="mh-contact__item"
+          href={whatsappWithText}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="פנייה אישית בוואטסאפ"
+        >
+          <span class="mh-contact__circle mh-contact__circle--primary" aria-hidden="true">
+            <svg class="mh-contact__svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+              <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+            </svg>
+          </span>
+          <span class="mh-contact__label">וואטסאפ</span>
+          <span class="mh-contact__sub">פנייה אישית</span>
+        </a>
+
+        <a
+          class="mh-contact__item"
+          href={`tel:${site.phoneIntl}`}
+          aria-label={`חיוג ישיר למכון הלל במספר ${site.phoneDisplay}`}
+        >
+          <span class="mh-contact__circle" aria-hidden="true">
+            <svg class="mh-contact__svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+          </span>
+          <span class="mh-contact__label">טלפון</span>
+          <span class="mh-contact__sub">חיוג ישיר</span>
+        </a>
+
+        <a
+          class="mh-contact__item"
+          href={`mailto:${site.email}`}
+          aria-label="שליחת מייל למכון הלל"
+        >
+          <span class="mh-contact__circle" aria-hidden="true">
+            <svg class="mh-contact__svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <path d="M3.5 7l8.5 6 8.5-6" />
+            </svg>
+          </span>
+          <span class="mh-contact__label">מייל</span>
+          <span class="mh-contact__sub">שליחת הודעה</span>
+        </a>
+      </div>
+
+      <!-- שורה 2: תכנים ועדכונים (מופיעה בדף הבית בלבד; מוסתרת בדפי טיפול ואבחון) -->
+      <div class="mh-contact__channels">
+        <hr class="mh-contact__divider" />
+        <h3 class="mh-contact__subtitle">תכנים ועדכונים</h3>
+
+        <div class="mh-contact__row">
+          <a
+            class="mh-contact__item"
+            href={site.whatsappChannelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="למעקב אחר ערוץ הוואטסאפ שלנו"
+          >
+            <span class="mh-contact__circle" aria-hidden="true">
+              <svg class="mh-contact__svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </span>
+            <span class="mh-contact__label">ערוץ וואטסאפ שלנו</span>
+            <span class="mh-contact__sub">עדכונים ותוכן</span>
+          </a>
+
+          <a
+            class="mh-contact__item"
+            href={site.youtubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="לערוץ היוטיוב של מכון הלל"
+          >
+            <span class="mh-contact__circle" aria-hidden="true">
+              <svg class="mh-contact__svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="19" height="14" rx="4" />
+                <polygon points="10 9.5 15.5 12 10 14.5 10 9.5" />
+              </svg>
+            </span>
+            <span class="mh-contact__label">ערוץ היוטיוב</span>
+            <span class="mh-contact__sub">סרטונים והסברים</span>
+          </a>
+        </div>
+      </div>
+    </section>
 
     <nav class="legal-links" aria-label="מידע משפטי ונגישות">
       <a href="/accessibility">הצהרת נגישות</a>

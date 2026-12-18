@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import site from '../../data/site.json';
+---
+
+<BaseLayout
+  title="קלינאית תקשורת | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
+  description="טיפול אצל קלינאית תקשורת במכון הלל – ליווי וחיזוק מיומנויות שפה, דיבור ותקשורת לילדים ונוער."
+>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>קלינאית תקשורת</h1>
+    </div>
+
+    <article class="prose-card">
+      <h2 class="details-title">פרטי השירות</h2>
+      <p>
+        כאן יופיע הפירוט המלא של שירות קלינאית התקשורת במכון הלל – תחומי הטיפול, למי השירות מתאים ואיך נראה התהליך.
+      </p>
+
+      <div class="actions-bar">
+        <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="contact-btn channel-btn">
+          לתיאום שיחת היכרות
+        </a>
+        <a href={`tel:${site.phoneIntl}`} class="more-details-pill">
+          חיוג: <span dir="ltr">{site.phoneDisplay}</span>
+        </a>
+      </div>
+    </article>
+
+    <div class="actions-bar">
+      <a href="/therapy" class="more-details-pill">חזרה לעמוד טיפול</a>
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

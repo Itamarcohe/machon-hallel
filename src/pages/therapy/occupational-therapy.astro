@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import site from '../../data/site.json';
+---
+
+<BaseLayout
+  title="ריפוי בעיסוק | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
+  description="ריפוי בעיסוק במכון הלל – חיזוק מיומנויות תפקוד, ויסות חושי, כתיבה ועצמאות יומיומית לילדים ונוער."
+>
+  <Header slot="header" />
+
+  <div class="content-surface">
+    <div class="section-banner">
+      <h1>ריפוי בעיסוק</h1>
+    </div>
+
+    <article class="prose-card">
+      <h2 class="details-title">פרטי השירות</h2>
+      <p>
+        כאן יופיע הפירוט המלא של שירות הריפוי בעיסוק במכון הלל – תחומי העבודה, למי השירות מתאים ואיך נראה התהליך.
+      </p>
+
+      <div class="actions-bar">
+        <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="contact-btn channel-btn">
+          לתיאום שיחת היכרות
+        </a>
+        <a href={`tel:${site.phoneIntl}`} class="more-details-pill">
+          חיוג: <span dir="ltr">{site.phoneDisplay}</span>
+        </a>
+      </div>
+    </article>
+
+    <div class="actions-bar">
+      <a href="/therapy" class="more-details-pill">חזרה לעמוד טיפול</a>
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>

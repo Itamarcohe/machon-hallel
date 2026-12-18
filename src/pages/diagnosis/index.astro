@@ -2,17 +2,11 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
-
-const diagnoses = (await getCollection('diagnosis')).sort(
-  (a: CollectionEntry<'diagnosis'>, b: CollectionEntry<'diagnosis'>) =>
-    a.data.order - b.data.order
-);
 ---
 
 <BaseLayout
-  title="אבחון | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
-  description="שירותי אבחון במכון הלל: אבחון פסיכו-דידקטי, אבחון פסיכודיאגנוסטי, אבחון דידקטי, חוות דעת לקראת גיוס ותיקוף התאמות לפסיכומטרי."
+  title="אבחונים פסיכולוגיים ודידקטיים | מכון הלל"
+  description="מגוון האבחונים במכון הלל: אבחון תקשורת (ASD), אבחון פסיכודיאגנוסטי, פסיכו-דידקטי, דידקטי, בשלות והדלגה לילדי גן וחוות דעת לקראת גיוס."
 >
   <Header slot="header" />
 
@@ -21,12 +15,13 @@ const diagnoses = (await getCollection('diagnosis')).sort(
       <h1>אבחון</h1>
     </div>
 
-    <div class="articles-grid">
-      {diagnoses.map((item: CollectionEntry<'diagnosis'>) => (
-        <a href={`/diagnosis/${item.id}`} class="article-btn">
-          <span>{item.data.title}</span>
-        </a>
-      ))}
+    <div class="hub-links">
+      <a href="/diagnosis/asd-assessment" class="hub-card">אבחון פסיכולוגי לבירור רצף האוטיזם (ASD)</a>
+      <a href="/diagnosis/psychodiagnosis" class="hub-card">אבחון פסיכודיאגנוסטי</a>
+      <a href="/diagnosis/psychodidactic" class="hub-card">אבחון פסיכו-דידקטי</a>
+      <a href="/diagnosis/didacticevaluation" class="hub-card">אבחון דידקטי</a>
+      <a href="/diagnosis/kindergarten-readiness" class="hub-card">אבחון בשלות / הדלגה לילדי גן</a>
+      <a href="/diagnosis/idf-opinion" class="hub-card">חוות דעת פסיכולוגית לקראת גיוס</a>
     </div>
   </div>
 
