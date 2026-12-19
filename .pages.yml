@@ -1,0 +1,57 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: articles
+    label: כתבות
+    type: collection
+    path: src/content/articles
+    view:
+      fields: [ title, date, order, primaryBadge ]
+    fields:
+      - name: title
+        label: כותרת ראשית (H1)
+        type: string
+        required: true
+      - name: excerpt
+        label: כותרת משנה / תקציר
+        type: text
+        required: true
+      - name: date
+        label: תאריך פרסום
+        type: date
+        required: true
+      - name: readTime
+        label: זמן קריאה (למשל 4 דקות קריאה)
+        type: string
+        default: "3 דקות קריאה"
+      - name: order
+        label: סדר תצוגה (אופציונלי - מספר קטן יותר מופיע קודם)
+        type: number
+      - name: primaryBadge
+        label: נושא ראשי (למשל טיפול וחרדה / אבחונים ולמידה)
+        type: string
+        required: true
+      - name: tags
+        label: תגיות אינדקס (עד 5 תגיות)
+        type: string
+        list: true
+      - name: coverImage
+        label: תמונה ראשית / אינפוגרפיקה (מוצגת ליד הכתבה ובראש העמוד)
+        type: image
+      - name: imageAlt
+        label: תיאור תמונה לנגישות ו-SEO (Alt Text)
+        type: string
+      - name: ogImage
+        label: תמונת שיתוף רוחבית לוואטסאפ ופייסבוק (אופציונלי)
+        type: image
+      - name: seoTitle
+        label: כותרת SEO (אופציונלי)
+        type: string
+      - name: metaDescription
+        label: תיאור SEO (אופציונלי)
+        type: text
+      - name: body
+        label: גוף הכתבה (אפשר להוסיף כאן גם תמונות בתוך הטקסט)
+        type: rich-text
