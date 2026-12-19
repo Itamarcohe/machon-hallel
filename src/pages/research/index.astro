@@ -2,33 +2,404 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 
-const items = (await getCollection('research')).sort(
-  (a: CollectionEntry<'research'>, b: CollectionEntry<'research'>) =>
-    a.data.order - b.data.order
-);
+const allArticles = await getCollection('articles');
+
+// מיון: קודם לפי שדה order (אם הוזן), ואז לפי תאריך מהחדש לישן
+const articles = allArticles.sort((a, b) => {
+  const orderA = a.data.order ?? 9999;
+  const orderB = b.data.order ?? 9999;
+  if (orderA !== orderB) return orderA - orderB;
+  return b.data.date.getTime() - a.data.date.getTime();
+});
+
+const getSlug = (entry: (typeof articles)[number]) =>
+  entry.id.replace(/\.md$/, '');
+
+// איסוף כל התגיות הייחודיות וספירה שלהן
+const tagCounts = new Map<string, number>();
+articles.forEach((art) => {
+  (art.data.tags || []).forEach((tag) => {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  });
+});
+const allTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+const VIDEOS = [
+  {
+    title: 'איך מזהים הבדל בין לחץ טבעי לפני מבחן לבין חרדת בחינות?',
+    meta: 'קפסולה פסיכולוגית · 03:15 · להורים ותלמידי חטיבה ותיכון',
+    url: 'https://youtube.com/channel/UCnpF8rSVvVVSjZDS7T6VKHQ',
+  },
+  {
+    title: 'גמישות פסיכולוגית (ACT) ב-4 דקות: מה זה ולמה זה משנה את השיח בבית',
+    meta: 'קפסולה פסיכולוגית · 04:02 · כלים להתמודדות עם מחשבות מציקות',
+    url: 'https://youtube.com/channel/UCnpF8rSVvVVSjZDS7T6VKHQ',
+  },
+  {
+    title: 'אבחון תקשורת (ASD) בגילאי 5–17: מה באמת קורה בתהליך האבחון?',
+    meta: 'אבחונים והתפתחות · 03:40 · לפי נהלי משרד הבריאות',
+    url: 'https://youtube.com/channel/UCnpF8rSVvVVSjZDS7T6VKHQ',
+  },
+];
+
+const TOOLS = [
+  {
+    title: "צ'קליסט להורים לפני אבחון פסיכו-דידקטי",
+    meta: 'PDF להורדה · 2 עמודים · מה לאסוף מהמסגרת ואיך להכין את הילד',
+    url: '#',
+  },
+  {
+    title: 'סולם הצעדים האמיצים – דף תרגול CBT להתמודדות עם פחדים',
+    meta: 'PDF להורדה · דף עבודה ממותג לתרגול חשיפה הדרגתית בבית',
+    url: '#',
+  },
+  {
+    title: '3 משפטים שעוזרים ברגע של הצפה רגשית (ומה עדיף לא לומר)',
+    meta: 'PDF להורדה · מדריך כיס קצר להורים',
+    url: '#',
+  },
+];
 ---
 
 <BaseLayout
-  title="מחקר ופרסומי הערוץ | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
-  description="מחקר ופרסומי הערוץ של מכון הלל – תכנים מקצועיים, מחקרים ופרסומים בתחומי הטיפול, האבחון וקידום הלמידה."
+  title="ידע, מחקר וכתבות | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
+  description="כתבות מקצועיות בגובה העיניים, סרטוני הערוץ, ערוץ הוואטסאפ וכלים מעשיים להורדה מבית מכון הלל."
 >
   <Header slot="header" />
 
-  <div class="content-surface">
+  <div class="content-surface mh-research-surface" dir="rtl">
     <div class="section-banner">
-      <h1>מחקר ופרסומי הערוץ</h1>
+      <h1>ידע, מחקר וכתבות</h1>
+      <p>כתבות מקצועיות בגובה העיניים, סרטוני הערוץ, ערוץ הוואטסאפ וכלים מעשיים להורדה.</p>
     </div>
 
-    <div class="articles-grid">
-      {items.map((item: CollectionEntry<'research'>) => (
-        <a href={`/research/${item.id}`} class="article-btn">
-          <span>{item.data.title}</span>
-        </a>
-      ))}
+    <!-- 4 לשוניות -->
+    <div class="hub-grid" role="tablist">
+      <button type="button" role="tab" class="hub-card active" data-tab="articles">
+        <span class="hub-card-title">כתבות</span>
+        <span class="hub-card-sub">כל הכתבות במקום אחד עם אינדקס תגיות</span>
+      </button>
+      <button type="button" role="tab" class="hub-card" data-tab="youtube">
+        <span class="hub-card-title">ערוץ היוטיוב</span>
+        <span class="hub-card-sub">סרטוני "קפסולות פסיכולוגיות" והסברים</span>
+      </button>
+      <button type="button" role="tab" class="hub-card" data-tab="whatsapp">
+        <span class="hub-card-title">ערוץ הוואטסאפ</span>
+        <span class="hub-card-sub">עדכונים קצרים וכלים ישירות לנייד</span>
+      </button>
+      <button type="button" role="tab" class="hub-card" data-tab="tools">
+        <span class="hub-card-title">כלים ומדריכים להורדה</span>
+        <span class="hub-card-sub">דפי תרגול, צ'קליסטים ומדריכי PDF</span>
+      </button>
     </div>
+
+    <!-- לשונית 1: כתבות -->
+    <section id="panel-articles" class="tab-panel">
+      <div class="prose-card">
+        <h2>כתבות ואינדקס נושאים</h2>
+        <p class="muted">
+          כל הכתבות מרוכזות כאן מהחדש לישן. לחיצה על תגית מציגה מיד את כל הכתבות באותו נושא.
+        </p>
+        <div class="tags-row" id="tagsBar">
+          <button type="button" class="tag-pill active" data-filter-tag="">
+            הכל ({articles.length})
+          </button>
+          {allTags.map(([tag, count]) => (
+            <button type="button" class="tag-pill" data-filter-tag={tag}>
+              #{tag} ({count})
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div id="activeFilterBar" class="active-filter-bar hidden">
+        <span>מציג כתבות תחת התגית: <strong id="activeTagName"></strong></span>
+        <button type="button" id="clearTagBtn" class="clear-filter-btn">הצג את כל הכתבות ✕</button>
+      </div>
+
+      <div class="article-list" id="articlesList">
+        {articles.map((art) => (
+          <article class="article-row-card" data-tags={(art.data.tags || []).join(',')}>
+            <a href={`/research/${getSlug(art)}`} class="article-btn-main">
+              {art.data.coverImage && (
+                <img
+                  src={art.data.coverImage}
+                  alt={art.data.imageAlt || art.data.title}
+                  class="article-thumb"
+                  loading="lazy"
+                />
+              )}
+              <div class="article-text-col">
+                <span class="article-btn-title">{art.data.title}</span>
+                <span class="article-btn-meta">
+                  {formatDate(art.data.date)} · {art.data.readTime} · {art.data.primaryBadge}
+                </span>
+                <p class="article-btn-excerpt">{art.data.excerpt}</p>
+              </div>
+              <span class="arrow-circle" aria-hidden="true">←</span>
+            </a>
+
+            {art.data.tags && art.data.tags.length > 0 && (
+              <div class="article-row-tags">
+                {art.data.tags.map((t) => (
+                  <button type="button" class="tag-pill small" data-filter-tag={t}>
+                    #{t}
+                  </button>
+                ))}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- לשונית 2: יוטיוב -->
+    <section id="panel-youtube" class="tab-panel hidden">
+      <div class="prose-card">
+        <h2>ערוץ היוטיוב של מכון הלל</h2>
+        <p class="muted">
+          סרטונים קצרים מסדרת "קפסולות פסיכולוגיות" והסברים בגובה העיניים להורים, תלמידים ואנשי מקצוע.
+        </p>
+        <a
+          href="https://youtube.com/channel/UCnpF8rSVvVVSjZDS7T6VKHQ"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-pill"
+        >
+          לערוץ היוטיוב המלא ←
+        </a>
+      </div>
+      <div class="article-list">
+        {VIDEOS.map((v) => (
+          <a href={v.url} target="_blank" rel="noopener noreferrer" class="simple-article-btn">
+            <div>
+              <span class="btn-title">{v.title}</span>
+              <span class="btn-sub">{v.meta}</span>
+            </div>
+            <span class="arrow-circle" aria-hidden="true">←</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- לשונית 3: ערוץ הוואטסאפ -->
+    <section id="panel-whatsapp" class="tab-panel hidden">
+      <div class="prose-card">
+        <h2>ערוץ הוואטסאפ של מכון הלל</h2>
+        <p class="muted">
+          מקום שקט ודיסקרטי לקבל בו פעם–פעמיים בשבוע כתבה חדשה, קפסולה פסיכולוגית או טיפ מעשי להורים — ישירות לנייד, ללא הצפות וללא חשיפת מספר הטלפון.
+        </p>
+        <a
+          href="https://whatsapp.com/channel/0029VaznDMTGJP8Iik5FM527"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-pill"
+        >
+          להצטרפות לערוץ הוואטסאפ ←
+        </a>
+      </div>
+    </section>
+
+    <!-- לשונית 4: כלים ומדריכים -->
+    <section id="panel-tools" class="tab-panel hidden">
+      <div class="prose-card">
+        <h2>כלים ומדריכים להורדה</h2>
+        <p class="muted">
+          צ'קליסטים להורים לפני אבחון, דפי תרגול ב-CBT ו-ACT ומדריכים קצרים ב-PDF ממותג של מכון הלל.
+        </p>
+      </div>
+      <div class="article-list">
+        {TOOLS.map((tool) => (
+          <a href={tool.url} class="simple-article-btn">
+            <div>
+              <span class="btn-title">{tool.title}</span>
+              <span class="btn-sub">{tool.meta}</span>
+            </div>
+            <span class="arrow-circle" aria-hidden="true">↓</span>
+          </a>
+        ))}
+      </div>
+    </section>
   </div>
 
   <Footer slot="footer" />
 </BaseLayout>
+
+<script>
+  const tabBtns = document.querySelectorAll('[data-tab]');
+  const panels = {
+    articles: document.getElementById('panel-articles'),
+    youtube: document.getElementById('panel-youtube'),
+    whatsapp: document.getElementById('panel-whatsapp'),
+    tools: document.getElementById('panel-tools'),
+  };
+
+  function setTab(tabId: string) {
+    tabBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === tabId));
+    Object.entries(panels).forEach(([id, el]) => el?.classList.toggle('hidden', id !== tabId));
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setTab(btn.getAttribute('data-tab') || 'articles'));
+  });
+
+  const cards = document.querySelectorAll('#articlesList .article-row-card');
+  const filterBar = document.getElementById('activeFilterBar');
+  const activeTagName = document.getElementById('activeTagName');
+  const clearBtn = document.getElementById('clearTagBtn');
+
+  function filterByTag(tag: string) {
+    setTab('articles');
+    document.querySelectorAll('[data-filter-tag]').forEach((b) => {
+      b.classList.toggle('active', (b.getAttribute('data-filter-tag') || '') === tag);
+    });
+
+    cards.forEach((card) => {
+      const cardTags = (card.getAttribute('data-tags') || '').split(',');
+      const show = !tag || cardTags.includes(tag);
+      card.classList.toggle('hidden', !show);
+    });
+
+    if (tag) {
+      if (activeTagName) activeTagName.textContent = `#${tag}`;
+      filterBar?.classList.remove('hidden');
+    } else {
+      filterBar?.classList.add('hidden');
+    }
+  }
+
+  document.querySelectorAll('[data-filter-tag]').forEach((btn) => {
+    btn.addEventListener('click', () => filterByTag(btn.getAttribute('data-filter-tag') || ''));
+  });
+
+  clearBtn?.addEventListener('click', () => filterByTag(''));
+
+  const urlTag = new URLSearchParams(window.location.search).get('tag');
+  if (urlTag) filterByTag(urlTag);
+</script>
+
+<style>
+  .mh-research-surface {
+    --teal-accent: #3e7469;
+    --soft-teal: #557a6e;
+    --dusty-teal: #8aaea4;
+    --teal-gradient: linear-gradient(135deg, #3e7469 0%, #557a6e 100%);
+    --text-muted: #4a5a56;
+  }
+  .section-banner p { margin: 6px 0 0; opacity: 0.92; font-size: 15.5px; color: #fff; }
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 820px) { .hub-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .hub-grid { grid-template-columns: 1fr; } }
+
+  .hub-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border: 1.5px solid var(--dusty-teal);
+    border-radius: 20px;
+    padding: 24px 16px 20px;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.22s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 108px;
+  }
+  .hub-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: var(--teal-gradient);
+  }
+  .hub-card-title { font-size: 20px; font-weight: 700; color: #000; }
+  .hub-card-sub { font-size: 13.5px; color: var(--text-muted); margin-top: 6px; }
+  .hub-card:hover, .hub-card.active {
+    background: var(--teal-gradient);
+    border-color: var(--teal-accent);
+    transform: translateY(-3px);
+  }
+  .hub-card:hover .hub-card-title, .hub-card.active .hub-card-title,
+  .hub-card:hover .hub-card-sub, .hub-card.active .hub-card-sub { color: #fff; }
+
+  .muted { margin: 0; color: var(--text-muted); }
+  .tags-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+  .tag-pill {
+    font-family: inherit; font-size: 14px; font-weight: 600;
+    padding: 5px 15px; border-radius: 50px;
+    border: 1px solid var(--dusty-teal); background: #f8faf9;
+    color: var(--teal-accent); cursor: pointer; transition: all 0.18s ease;
+  }
+  .tag-pill.small { font-size: 12.5px; padding: 3px 11px; }
+  .tag-pill:hover, .tag-pill.active { background: var(--teal-accent); color: #fff; border-color: var(--teal-accent); }
+
+  .active-filter-bar {
+    background: #edf4f2; border: 1px solid var(--dusty-teal); border-right: 4px solid var(--teal-accent);
+    border-radius: 12px; padding: 12px 18px; margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .clear-filter-btn {
+    font-family: inherit; font-size: 13.5px; font-weight: 600;
+    background: #fff; color: var(--teal-accent);
+    border: 1px solid var(--dusty-teal); border-radius: 50px; padding: 5px 14px; cursor: pointer;
+  }
+
+  .article-list { display: flex; flex-direction: column; gap: 14px; }
+  .article-row-card {
+    background: #fff; border: 1px solid var(--dusty-teal); border-radius: 14px;
+    padding: 20px 24px; transition: all 0.2s ease;
+  }
+  .article-row-card:hover { border-color: var(--teal-accent); box-shadow: 0 6px 18px rgba(62, 116, 105, 0.1); }
+  .article-btn-main { display: flex; align-items: center; gap: 18px; text-decoration: none; color: inherit; }
+  .article-thumb {
+    width: 110px; height: 110px; object-fit: cover;
+    border-radius: 12px; flex-shrink: 0; border: 1px solid #e1ece9;
+  }
+  @media (max-width: 560px) {
+    .article-btn-main { flex-direction: column; align-items: flex-start; }
+    .article-thumb { width: 100%; height: 180px; }
+    .arrow-circle { align-self: flex-end; }
+  }
+  .article-text-col { flex: 1; }
+  .article-btn-title { font-size: 19px; font-weight: 700; color: #000; display: block; }
+  .article-row-card:hover .article-btn-title { color: var(--teal-accent); }
+  .article-btn-meta { font-size: 13.5px; color: var(--soft-teal); display: block; margin-top: 4px; }
+  .article-btn-excerpt { font-size: 15px; color: var(--text-muted); margin: 8px 0 0; line-height: 1.65; }
+
+  .arrow-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--soft-teal); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; flex-shrink: 0;
+  }
+  .article-row-tags {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #e7efed;
+    display: flex; flex-wrap: wrap; gap: 7px;
+  }
+  .simple-article-btn {
+    background: #fff; border: 1px solid var(--dusty-teal); border-radius: 14px;
+    padding: 20px 26px; display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; text-decoration: none; color: inherit; transition: all 0.2s ease;
+  }
+  .simple-article-btn:hover { background: var(--teal-accent); color: #fff; }
+  .simple-article-btn .btn-title { font-size: 18px; font-weight: 600; display: block; }
+  .simple-article-btn .btn-sub { font-size: 14px; color: var(--text-muted); display: block; margin-top: 3px; }
+  .simple-article-btn:hover .btn-sub { color: #fff; }
+  .cta-pill {
+    display: inline-block; margin-top: 16px; padding: 11px 28px; border-radius: 50px;
+    background: var(--teal-gradient); color: #fff; font-weight: 700; text-decoration: none;
+  }
+  .hidden { display: none !important; }
+</style>

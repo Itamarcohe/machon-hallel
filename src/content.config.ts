@@ -26,8 +26,27 @@ const research = defineCollection({
   schema: pageSchema,
 });
 
+const articles = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/articles' }),
+  schema: z.object({
+    title: z.string(),
+    excerpt: z.string(),
+    date: z.coerce.date(),
+    readTime: z.string().default('3 דקות קריאה'),
+    order: z.number().nullable().optional(),
+    primaryBadge: z.string(),
+    tags: z.array(z.string()).default([]),
+    coverImage: z.string().nullable().optional(),
+    imageAlt: z.string().nullable().optional(),
+    ogImage: z.string().nullable().optional(),
+    seoTitle: z.string().nullable().optional(),
+    metaDescription: z.string().nullable().optional(),
+  }),
+});
+
 export const collections = {
   'therapy-articles': therapyArticles,
   diagnosis,
   research,
+  articles,
 };

@@ -2,40 +2,242 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const items = await getCollection('research');
-  return items.map((item: CollectionEntry<'research'>) => ({
-    params: { slug: item.id },
-    props: { item },
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { slug: entry.id.replace(/\.md$/, '') },
+    props: { entry },
   }));
 }
 
-interface Props {
-  item: CollectionEntry<'research'>;
-}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const slug = entry.id.replace(/\.md$/, '');
+const {
+  title,
+  excerpt,
+  date,
+  readTime,
+  primaryBadge,
+  tags = [],
+  coverImage,
+  imageAlt,
+  ogImage,
+  seoTitle,
+  metaDescription,
+} = entry.data;
 
-const { item } = Astro.props;
-const { Content } = await render(item);
+const pageTitle = seoTitle || `${title} | מכון הלל`;
+const pageDesc = metaDescription || excerpt;
+const shareImage = ogImage || coverImage || '/images/logo_icon.png';
+const canonicalUrl = new URL(`/research/${slug}`, Astro.site || 'https://machon-hallel.co.il').toString();
+const formattedDate = date.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description: pageDesc,
+  image: shareImage,
+  datePublished: date.toISOString(),
+  author: { '@type': 'Organization', name: 'מערכת מכון הלל' },
+  publisher: { '@type': 'Organization', name: 'מכון הלל' },
+  mainEntityOfPage: canonicalUrl,
+};
 ---
 
-<BaseLayout title={item.data.seoTitle} description={item.data.seoDescription}>
+<BaseLayout title={pageTitle} description={pageDesc}>
   <Header slot="header" />
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
 
-  <div class="content-surface">
-    <div class="section-banner">
-      <h1>{item.data.title}</h1>
-    </div>
+  <div class="content-surface mh-article-surface" dir="rtl">
+    <a href="/research" class="back-link">→ חזרה לכל הכתבות</a>
 
     <article class="prose-card">
-      <Content />
-    </article>
+      <div class="badge-row">
+        <span class="badge">{primaryBadge}</span>
+      </div>
 
-    <div class="actions-bar">
-      <a href="/research" class="more-details-pill">למחקר ופרסומי הערוץ</a>
-    </div>
+      <h1 class="art-title">{title}</h1>
+      <p class="art-subtitle">{excerpt}</p>
+
+      <div class="article-meta-bar">
+        <div><strong>מערכת מכון הלל</strong></div>
+        <div>{formattedDate} · {readTime}</div>
+
+        <div class="share-controls-row">
+          <div class="share-group">
+            <span class="share-label">שיתוף הכתבה:</span>
+            <a
+              class="share-pill"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={`https://wa.me/?text=${encodeURIComponent(title + ' ' + canonicalUrl)}`}
+            >וואטסאפ</a>
+            <button type="button" id="copyLinkBtn" class="share-pill" data-url={canonicalUrl}>העתקת קישור</button>
+            <a
+              class="share-pill"
+              href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(canonicalUrl)}`}
+            >מייל</a>
+            <a
+              class="share-pill"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonicalUrl)}`}
+            >פייסבוק</a>
+          </div>
+
+          <div class="size-group">
+            <span>גודל טקסט:</span>
+            <button type="button" data-size="sm" class="size-btn" style="font-size:13px;">א</button>
+            <span>|</span>
+            <button type="button" data-size="md" class="size-btn active" style="font-size:16px;">א</button>
+            <span>|</span>
+            <button type="button" data-size="lg" class="size-btn" style="font-size:19px;">א</button>
+          </div>
+        </div>
+      </div>
+
+      {coverImage && (
+        <figure class="cover-figure">
+          <img src={coverImage} alt={imageAlt || title} class="zoomable-img" />
+          <figcaption class="zoom-hint">לחצו על התמונה להגדלה</figcaption>
+        </figure>
+      )}
+
+      <div id="artBody" class="article-body article-body-md">
+        <Content />
+      </div>
+
+      {tags.length > 0 && (
+        <div class="article-bottom-index">
+          <div class="index-title">אינדקס תגיות (לחצו על תגית לכתבות נוספות באותו נושא):</div>
+          <div class="tags-row">
+            {tags.map((tag) => (
+              <a href={`/research?tag=${encodeURIComponent(tag)}`} class="tag-pill">
+                #{tag}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </article>
+  </div>
+
+  <!-- Lightbox להגדלת אינפוגרפיקות ותמונות -->
+  <div id="imgLightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <button type="button" id="closeLightbox" class="lightbox-close" aria-label="סגירה">✕</button>
+    <img id="lightboxImg" src="" alt="" />
   </div>
 
   <Footer slot="footer" />
 </BaseLayout>
+
+<script>
+  const bodyEl = document.getElementById('artBody');
+  document.querySelectorAll('.size-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const size = btn.getAttribute('data-size') || 'md';
+      document.querySelectorAll('.size-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      if (bodyEl) bodyEl.className = `article-body article-body-${size}`;
+    });
+  });
+
+  const copyBtn = document.getElementById('copyLinkBtn');
+  copyBtn?.addEventListener('click', async () => {
+    const url = copyBtn.getAttribute('data-url') || window.location.href;
+    await navigator.clipboard?.writeText(url);
+    const orig = copyBtn.textContent;
+    copyBtn.textContent = 'הועתק!';
+    setTimeout(() => (copyBtn.textContent = orig), 2000);
+  });
+
+  const lightbox = document.getElementById('imgLightbox');
+  const lightboxImg = document.getElementById('lightboxImg') as HTMLImageElement | null;
+  const closeBtn = document.getElementById('closeLightbox');
+
+  document.querySelectorAll('.zoomable-img, #artBody img').forEach((img) => {
+    (img as HTMLElement).style.cursor = 'zoom-in';
+    img.addEventListener('click', () => {
+      if (!lightbox || !lightboxImg) return;
+      lightboxImg.src = (img as HTMLImageElement).src;
+      lightboxImg.alt = (img as HTMLImageElement).alt;
+      lightbox.classList.remove('hidden');
+    });
+  });
+
+  closeBtn?.addEventListener('click', () => lightbox?.classList.add('hidden'));
+  lightbox?.addEventListener('click', (e) => {
+    if (e.target === lightbox) lightbox.classList.add('hidden');
+  });
+</script>
+
+<style>
+  .mh-article-surface {
+    --teal-accent: #3e7469;
+    --soft-teal: #557a6e;
+    --dusty-teal: #8aaea4;
+    --text-muted: #4a5a56;
+  }
+  .back-link {
+    display: inline-block; margin-bottom: 16px;
+    font-size: 15.5px; font-weight: 600; color: var(--teal-accent); text-decoration: none;
+  }
+  .badge { font-size: 13.5px; font-weight: 700; color: var(--teal-accent); }
+  .art-title { margin: 8px 0 10px; font-size: 28px; font-weight: 700; color: #000; line-height: 1.35; }
+  .art-subtitle { margin: 0; font-size: 16.5px; color: var(--text-muted); line-height: 1.7; }
+
+  .article-meta-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    padding: 14px 0; border-top: 1px solid #dfeae7; border-bottom: 1px solid #dfeae7;
+    margin: 18px 0 24px; font-size: 14px; color: var(--text-muted);
+  }
+  .share-controls-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; width: 100%; padding-top: 8px; }
+  .share-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .share-label { font-weight: 600; color: #000; }
+  .share-pill {
+    font-family: inherit; font-size: 13.5px; font-weight: 600; padding: 6px 14px;
+    border-radius: 50px; border: 1.5px solid var(--dusty-teal); background: #fff;
+    color: var(--teal-accent); text-decoration: none; cursor: pointer;
+  }
+  .share-pill:hover { background: var(--teal-accent); color: #fff; border-color: var(--teal-accent); }
+
+  .size-group {
+    display: inline-flex; align-items: center; gap: 6px; background: #f8faf9;
+    border: 1px solid var(--dusty-teal); border-radius: 50px; padding: 4px 14px; font-size: 13px;
+  }
+  .size-btn { background: none; border: none; cursor: pointer; font-family: inherit; color: var(--text-muted); }
+  .size-btn.active { color: var(--teal-accent); font-weight: 700; }
+
+  .cover-figure { margin: 0 0 24px; text-align: center; }
+  .cover-figure img, .article-body :global(img) {
+    max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #e1ece9;
+  }
+  .zoom-hint { font-size: 12.5px; color: var(--soft-teal); margin-top: 6px; }
+
+  .article-body-sm { font-size: 15px; line-height: 1.8; }
+  .article-body-md { font-size: 17px; line-height: 1.88; }
+  .article-body-lg { font-size: 19.5px; line-height: 1.92; }
+
+  .article-bottom-index { margin-top: 30px; padding-top: 20px; border-top: 1.5px solid #e1ece9; }
+  .index-title { font-size: 14.5px; font-weight: 700; color: var(--teal-accent); }
+  .tags-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+  .tag-pill {
+    font-size: 14px; font-weight: 600; padding: 5px 15px; border-radius: 50px;
+    border: 1px solid var(--dusty-teal); background: #f8faf9; color: var(--teal-accent); text-decoration: none;
+  }
+  .tag-pill:hover { background: var(--teal-accent); color: #fff; }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 99999;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .lightbox img { max-width: 95vw; max-height: 92vh; border-radius: 8px; }
+  .lightbox-close {
+    position: fixed; top: 18px; left: 22px; background: #fff; color: #000;
+    border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer;
+  }
+  .hidden { display: none !important; }
+</style>
