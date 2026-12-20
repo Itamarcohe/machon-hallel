@@ -1,0 +1,52 @@
+import type { CollectionEntry } from 'astro:content';
+
+export function getArticleSlug(entry: CollectionEntry<'articles'>): string {
+  const custom = entry.data.urlSlug?.trim();
+  if (custom) {
+    return custom
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9-_]/g, '');
+  }
+  return entry.id.replace(/\.md$/, '');
+}
+
+export function getArticleTags(entry: CollectionEntry<'articles'>): string[] {
+  const tagSet = new Set<string>(
+    (entry.data.tags || []).map((t) => t.replace(/^#/, '').trim()).filter(Boolean)
+  );
+
+  // בדיקת שורות תגיות בתקציר ובגוף הכתבה
+  const sources = [entry.data.excerpt || '', entry.body || ''];
+
+  for (const text of sources) {
+    const lines = text.split('\n');
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      // מזהה שורה שמכילה האשטאגים (למשל: #הורות # כיתה א # ויסות רגשי)
+      // מתעלם מכותרות Markdown רגילות כמו "## כותרת" או "# כותרת בודדת"
+      const hashCount = (line.match(/#/g) || []).length;
+      const isMarkdownHeading = /^#{1,6}\s+[^#]+$/.test(line);
+
+      if (line.startsWith('#') && !isMarkdownHeading && hashCount >= 1) {
+        const parts = line.split('#').map((p) => p.trim()).filter(Boolean);
+        parts.forEach((p) => tagSet.add(p));
+      }
+    }
+  }
+
+  return Array.from(tagSet);
+}
+
+// מנקה שורת האשטאגים מהתקציר שמוצג בכרטיסייה כדי שיראה נקי
+export function getCleanExcerpt(excerpt: string): string {
+  return excerpt
+    .split('\n')
+    .filter((line) => {
+      const trimmed = line.trim();
+      const isMarkdownHeading = /^#{1,6}\s+[^#]+$/.test(trimmed);
+      return !(trimmed.startsWith('#') && !isMarkdownHeading);
+    })
+    .join('\n')
+    .trim();
+}

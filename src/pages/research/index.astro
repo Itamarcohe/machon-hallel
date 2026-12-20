@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { getCollection } from 'astro:content';
+import { getArticleSlug, getArticleTags, getCleanExcerpt } from '../../utils/articles';
 
 const allArticles = await getCollection('articles');
 
@@ -14,13 +15,10 @@ const articles = allArticles.sort((a, b) => {
   return b.data.date.getTime() - a.data.date.getTime();
 });
 
-const getSlug = (entry: (typeof articles)[number]) =>
-  entry.id.replace(/\.md$/, '');
-
-// איסוף כל התגיות הייחודיות וספירה שלהן
+// איסוף כל התגיות הייחודיות (ידניות + אוטומטיות מ-# בטקסט)
 const tagCounts = new Map<string, number>();
 articles.forEach((art) => {
-  (art.data.tags || []).forEach((tag) => {
+  getArticleTags(art).forEach((tag) => {
     tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
   });
 });
@@ -123,38 +121,45 @@ const TOOLS = [
       </div>
 
       <div class="article-list" id="articlesList">
-        {articles.map((art) => (
-          <article class="article-row-card" data-tags={(art.data.tags || []).join(',')}>
-            <a href={`/research/${getSlug(art)}`} class="article-btn-main">
-              {art.data.coverImage && (
-                <img
-                  src={art.data.coverImage}
-                  alt={art.data.imageAlt || art.data.title}
-                  class="article-thumb"
-                  loading="lazy"
-                />
-              )}
-              <div class="article-text-col">
-                <span class="article-btn-title">{art.data.title}</span>
-                <span class="article-btn-meta">
-                  {formatDate(art.data.date)} · {art.data.readTime} · {art.data.primaryBadge}
-                </span>
-                <p class="article-btn-excerpt">{art.data.excerpt}</p>
-              </div>
-              <span class="arrow-circle" aria-hidden="true">←</span>
-            </a>
+        {articles.map((art) => {
+          const thumb = art.data.cardImage || art.data.coverImage;
+          const artTags = getArticleTags(art);
+          const cleanExcerpt = getCleanExcerpt(art.data.excerpt);
+          return (
+            <article class="article-row-card" data-tags={artTags.join(',')}>
+              <a href={`/research/${getArticleSlug(art)}`} class="article-btn-main">
+                {thumb && (
+                  <img
+                    src={thumb}
+                    alt={art.data.imageAlt || art.data.title}
+                    class="article-thumb"
+                    width="110"
+                    height="110"
+                    loading="lazy"
+                  />
+                )}
+                <div class="article-text-col">
+                  <span class="article-btn-title">{art.data.title}</span>
+                  <span class="article-btn-meta">
+                    {formatDate(art.data.date)} · {art.data.readTime} · {art.data.primaryBadge}
+                  </span>
+                  <p class="article-btn-excerpt">{cleanExcerpt}</p>
+                </div>
+                <span class="arrow-circle" aria-hidden="true">←</span>
+              </a>
 
-            {art.data.tags && art.data.tags.length > 0 && (
-              <div class="article-row-tags">
-                {art.data.tags.map((t) => (
-                  <button type="button" class="tag-pill small" data-filter-tag={t}>
-                    #{t}
-                  </button>
-                ))}
-              </div>
-            )}
-          </article>
-        ))}
+              {artTags.length > 0 && (
+                <div class="article-row-tags">
+                  {artTags.map((t) => (
+                    <button type="button" class="tag-pill small" data-filter-tag={t}>
+                      #{t}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
     </section>
 
@@ -366,10 +371,11 @@ const TOOLS = [
   .article-thumb {
     width: 110px; height: 110px; object-fit: cover;
     border-radius: 12px; flex-shrink: 0; border: 1px solid #e1ece9;
+    background: #f8faf9;
   }
   @media (max-width: 560px) {
     .article-btn-main { flex-direction: column; align-items: flex-start; }
-    .article-thumb { width: 100%; height: 180px; }
+    .article-thumb { width: 96px; height: 96px; }
     .arrow-circle { align-self: flex-end; }
   }
   .article-text-col { flex: 1; }

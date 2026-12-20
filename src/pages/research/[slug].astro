@@ -3,25 +3,29 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { getCollection, render } from 'astro:content';
+import { getArticleSlug, getArticleTags, getCleanExcerpt } from '../../utils/articles';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
   return articles.map((entry) => ({
-    params: { slug: entry.id.replace(/\.md$/, '') },
+    params: { slug: getArticleSlug(entry) },
     props: { entry },
   }));
 }
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const slug = entry.id.replace(/\.md$/, '');
+const slug = getArticleSlug(entry);
+const allTags = getArticleTags(entry);
+
 const {
   title,
   excerpt,
   date,
   readTime,
   primaryBadge,
-  tags = [],
+  bodyImage,
+  cardImage,
   coverImage,
   imageAlt,
   ogImage,
@@ -29,9 +33,11 @@ const {
   metaDescription,
 } = entry.data;
 
+const cleanExcerpt = getCleanExcerpt(excerpt);
+const bodyImg = bodyImage || coverImage;
 const pageTitle = seoTitle || `${title} | מכון הלל`;
-const pageDesc = metaDescription || excerpt;
-const shareImage = ogImage || coverImage || '/images/logo_icon.png';
+const pageDesc = metaDescription || cleanExcerpt;
+const shareImage = ogImage || bodyImg || cardImage || '/images/logo_icon.png';
 const canonicalUrl = new URL(`/research/${slug}`, Astro.site || 'https://machon-hallel.co.il').toString();
 const formattedDate = date.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -61,7 +67,7 @@ const articleSchema = {
       </div>
 
       <h1 class="art-title">{title}</h1>
-      <p class="art-subtitle">{excerpt}</p>
+      <p class="art-subtitle">{cleanExcerpt}</p>
 
       <div class="article-meta-bar">
         <div><strong>מערכת מכון הלל</strong></div>
@@ -100,22 +106,22 @@ const articleSchema = {
         </div>
       </div>
 
-      {coverImage && (
-        <figure class="cover-figure">
-          <img src={coverImage} alt={imageAlt || title} class="zoomable-img" />
-          <figcaption class="zoom-hint">לחצו על התמונה להגדלה</figcaption>
-        </figure>
-      )}
-
       <div id="artBody" class="article-body article-body-md">
         <Content />
       </div>
 
-      {tags.length > 0 && (
+      {bodyImg && (
+        <figure id="midArticleFigure" class="cover-figure">
+          <img src={bodyImg} alt={imageAlt || title} class="zoomable-img" />
+          <figcaption class="zoom-hint">לחצו על התמונה להגדלה</figcaption>
+        </figure>
+      )}
+
+      {allTags.length > 0 && (
         <div class="article-bottom-index">
           <div class="index-title">אינדקס תגיות (לחצו על תגית לכתבות נוספות באותו נושא):</div>
           <div class="tags-row">
-            {tags.map((tag) => (
+            {allTags.map((tag) => (
               <a href={`/research?tag=${encodeURIComponent(tag)}`} class="tag-pill">
                 #{tag}
               </a>
@@ -137,6 +143,36 @@ const articleSchema = {
 
 <script>
   const bodyEl = document.getElementById('artBody');
+
+  // 1. הסתרת שורות האשטאג (כמו "#הורות # כיתה א") מגוף הטקסט אחרי שנשאבו לתגיות
+  if (bodyEl) {
+    Array.from(bodyEl.children).forEach((el) => {
+      const text = (el.textContent || '').trim();
+      const hashCount = (text.match(/#/g) || []).length;
+      if (text.startsWith('#') && hashCount >= 1) {
+        (el as HTMLElement).style.display = 'none';
+      }
+    });
+  }
+
+  // 2. מיקום תמונת הגוף אוטומטית באמצע הכתבה (בין פסקאות, בלי להפריד כותרת מהפסקה שלה)
+  const midFig = document.getElementById('midArticleFigure');
+  if (bodyEl && midFig) {
+    const blocks = Array.from(bodyEl.children).filter(
+      (el) =>
+        !['SCRIPT', 'STYLE'].includes(el.tagName) &&
+        (el as HTMLElement).style.display !== 'none'
+    );
+    if (blocks.length >= 2) {
+      let midIndex = Math.floor(blocks.length / 2);
+      if (midIndex > 0 && /^H[1-6]$/.test(blocks[midIndex - 1].tagName)) {
+        midIndex = midIndex - 1;
+      }
+      bodyEl.insertBefore(midFig, blocks[midIndex]);
+    }
+  }
+
+  // 3. שינוי גודל טקסט
   document.querySelectorAll('.size-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const size = btn.getAttribute('data-size') || 'md';
@@ -145,6 +181,7 @@ const articleSchema = {
     });
   });
 
+  // 4. העתקת קישור
   const copyBtn = document.getElementById('copyLinkBtn');
   copyBtn?.addEventListener('click', async () => {
     const url = copyBtn.getAttribute('data-url') || window.location.href;
@@ -154,6 +191,7 @@ const articleSchema = {
     setTimeout(() => (copyBtn.textContent = orig), 2000);
   });
 
+  // 5. הגדלת תמונות ואינפוגרפיקות בלחיצה
   const lightbox = document.getElementById('imgLightbox');
   const lightboxImg = document.getElementById('lightboxImg') as HTMLImageElement | null;
   const closeBtn = document.getElementById('closeLightbox');
@@ -211,7 +249,7 @@ const articleSchema = {
   .size-btn { background: none; border: none; cursor: pointer; font-family: inherit; color: var(--text-muted); }
   .size-btn.active { color: var(--teal-accent); font-weight: 700; }
 
-  .cover-figure { margin: 0 0 24px; text-align: center; }
+  .cover-figure { margin: 28px 0; text-align: center; }
   .cover-figure img, .article-body :global(img) {
     max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #e1ece9;
   }
