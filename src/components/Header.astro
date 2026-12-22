@@ -1,13 +1,7 @@
 ---
 import site from '../data/site.json';
-import { getCollection, type CollectionEntry } from 'astro:content';
 
 const pathname = Astro.url.pathname;
-
-const researchItems = (await getCollection('research')).sort(
-  (a: CollectionEntry<'research'>, b: CollectionEntry<'research'>) =>
-    a.data.order - b.data.order
-);
 ---
 
 <div class="wave-bar-top" aria-hidden="true">
@@ -83,9 +77,24 @@ const researchItems = (await getCollection('research')).sort(
               <button type="button" class="sub-toggle-btn" data-sub="sub-research" aria-expanded="false" aria-label="פתיחת תת תפריט מחקר">+</button>
             </div>
             <ul class="dropdown" id="sub-research">
-              {researchItems.map((item: CollectionEntry<'research'>) => (
-                <li><a href={`/research/${item.id}`}>{item.data.title}</a></li>
-              ))}
+              <li><a href="/research?tab=articles">כתבות</a></li>
+              <li>
+                <a
+                  href="https://youtube.com/channel/UCnpF8rSVvVVSjZDS7T6VKHQ"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="ערוץ היוטיוב (נפתח בלשונית חדשה)"
+                >ערוץ היוטיוב</a>
+              </li>
+              <li>
+                <a
+                  href="https://whatsapp.com/channel/0029VaznDMTGJP8Iik5FM527"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="ערוץ הוואטסאפ (נפתח בלשונית חדשה)"
+                >ערוץ הוואטסאפ</a>
+              </li>
+              <li><a href="/research?tab=tools">כלים ומדריכים להורדה</a></li>
             </ul>
           </li>
         </ul>

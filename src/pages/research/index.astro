@@ -286,9 +286,16 @@ const TOOLS = [
 
   clearBtn?.addEventListener('click', () => filterByTag(''));
 
-  const urlTag = new URLSearchParams(window.location.search).get('tag');
-  if (urlTag) filterByTag(urlTag);
-</script>
+const params = new URLSearchParams(window.location.search);
+  const urlTag = params.get('tag');
+  const urlTab = params.get('tab');
+
+  if (urlTag) {
+    filterByTag(urlTag);
+  } else if (urlTab && ['articles', 'youtube', 'whatsapp', 'tools'].includes(urlTab)) {
+    setTab(urlTab);
+  }
+  </script>
 
 <style>
   .mh-research-surface {
