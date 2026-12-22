@@ -40,8 +40,8 @@ content:
         label: תגיות אינדקס ידניות (אופציונלי - נשלפות גם אוטומטית מ-# בטקסט)
         type: string
         list: true
-      - name: cardImage
-        label: אייקון לרשימת הכתבות (מומלץ ריבוע 400x400 פיקסלים)
+      - name: ogImage
+        label: תמונת כיסוי ושיתוף רוחבית 16:9 (מוצגת בכרטיס הכתבה ובוואטסאפ/פייסבוק)
         type: image
       - name: bodyImage
         label: תמונה / אינפוגרפיקה שתוצג אוטומטית באמצע הכתבה
@@ -49,9 +49,6 @@ content:
       - name: imageAlt
         label: תיאור תמונה לנגישות ו-SEO (Alt Text)
         type: string
-      - name: ogImage
-        label: תמונת שיתוף רוחבית לוואטסאפ ופייסבוק (אופציונלי)
-        type: image
       - name: seoTitle
         label: כותרת SEO (אופציונלי)
         type: string

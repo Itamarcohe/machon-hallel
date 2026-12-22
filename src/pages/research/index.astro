@@ -122,30 +122,32 @@ const TOOLS = [
 
       <div class="article-list" id="articlesList">
         {articles.map((art) => {
-          const thumb = art.data.cardImage || art.data.coverImage;
+          const thumb = art.data.ogImage || art.data.bodyImage || art.data.cardImage || art.data.coverImage;
           const artTags = getArticleTags(art);
           const cleanExcerpt = getCleanExcerpt(art.data.excerpt);
           return (
             <article class="article-row-card" data-tags={artTags.join(',')}>
               <a href={`/research/${getArticleSlug(art)}`} class="article-btn-main">
                 {thumb && (
-                  <img
-                    src={thumb}
-                    alt={art.data.imageAlt || art.data.title}
-                    class="article-thumb"
-                    width="110"
-                    height="110"
-                    loading="lazy"
-                  />
+                  <div class="article-cover-wrap">
+                    <img
+                      src={thumb}
+                      alt={art.data.imageAlt || art.data.title}
+                      class="article-cover-img"
+                      loading="lazy"
+                    />
+                  </div>
                 )}
-                <div class="article-text-col">
-                  <span class="article-btn-title">{art.data.title}</span>
-                  <span class="article-btn-meta">
-                    {formatDate(art.data.date)} · {art.data.readTime} · {art.data.primaryBadge}
-                  </span>
-                  <p class="article-btn-excerpt">{cleanExcerpt}</p>
+                <div class="article-card-content">
+                  <div class="article-text-col">
+                    <span class="article-btn-title">{art.data.title}</span>
+                    <span class="article-btn-meta">
+                      {formatDate(art.data.date)} · {art.data.readTime} · {art.data.primaryBadge}
+                    </span>
+                    <p class="article-btn-excerpt">{cleanExcerpt}</p>
+                  </div>
+                  <span class="arrow-circle" aria-hidden="true">←</span>
                 </div>
-                <span class="arrow-circle" aria-hidden="true">←</span>
               </a>
 
               {artTags.length > 0 && (
@@ -361,24 +363,51 @@ const TOOLS = [
     border: 1px solid var(--dusty-teal); border-radius: 50px; padding: 5px 14px; cursor: pointer;
   }
 
-  .article-list { display: flex; flex-direction: column; gap: 14px; }
+  .article-list { display: flex; flex-direction: column; gap: 18px; }
   .article-row-card {
-    background: #fff; border: 1px solid var(--dusty-teal); border-radius: 14px;
-    padding: 20px 24px; transition: all 0.2s ease;
+    background: #fff;
+    border: 1px solid var(--dusty-teal);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.2s ease;
   }
-  .article-row-card:hover { border-color: var(--teal-accent); box-shadow: 0 6px 18px rgba(62, 116, 105, 0.1); }
-  .article-btn-main { display: flex; align-items: center; gap: 18px; text-decoration: none; color: inherit; }
-  .article-thumb {
-    width: 110px; height: 110px; object-fit: cover;
-    border-radius: 12px; flex-shrink: 0; border: 1px solid #e1ece9;
+  .article-row-card:hover {
+    border-color: var(--teal-accent);
+    box-shadow: 0 6px 18px rgba(62, 116, 105, 0.1);
+  }
+  .article-btn-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-cover-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
     background: #f8faf9;
+    border-bottom: 1px solid #e1ece9;
   }
-  @media (max-width: 560px) {
-    .article-btn-main { flex-direction: column; align-items: flex-start; }
-    .article-thumb { width: 96px; height: 96px; }
-    .arrow-circle { align-self: flex-end; }
+  .article-cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease;
   }
-  .article-text-col { flex: 1; }
+  .article-row-card:hover .article-cover-img {
+    transform: scale(1.02);
+  }
+  .article-card-content {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 24px;
+  }
+  .article-text-col { flex: 1; min-width: 0; }
   .article-btn-title { font-size: 19px; font-weight: 700; color: #000; display: block; }
   .article-row-card:hover .article-btn-title { color: var(--teal-accent); }
   .article-btn-meta { font-size: 13.5px; color: var(--soft-teal); display: block; margin-top: 4px; }
@@ -391,9 +420,24 @@ const TOOLS = [
     font-size: 18px; font-weight: 700; flex-shrink: 0;
   }
   .article-row-tags {
-    margin-top: 14px; padding-top: 12px; border-top: 1px solid #e7efed;
-    display: flex; flex-wrap: wrap; gap: 7px;
+    margin: 0 24px 18px;
+    padding-top: 12px;
+    border-top: 1px solid #e7efed;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
   }
+  @media (max-width: 560px) {
+    .article-card-content {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 16px 18px;
+      gap: 12px;
+    }
+    .arrow-circle { align-self: flex-end; }
+    .article-row-tags { margin: 0 18px 16px; }
+  }
+
   .simple-article-btn {
     background: #fff; border: 1px solid var(--dusty-teal); border-radius: 14px;
     padding: 20px 26px; display: flex; align-items: center; justify-content: space-between;

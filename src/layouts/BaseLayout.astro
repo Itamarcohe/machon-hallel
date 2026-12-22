@@ -6,13 +6,40 @@ interface Props {
   title: string;
   description: string;
   schemaExtra?: Record<string, unknown>;
+  image?: string;
+  url?: string;
+  ogType?: 'website' | 'article';
 }
 
-const { title, description, schemaExtra } = Astro.props;
+const { title, description, schemaExtra, image, url, ogType } = Astro.props;
 const baseSite = Astro.site?.toString() || 'https://machon-hallel.co.il';
 const cleanPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonicalURL = new URL(cleanPath, baseSite).toString();
+const pageUrl = url
+  ? (/^https?:\/\//i.test(url) ? url : new URL(url, baseSite).toString())
+  : canonicalURL;
+
 const logoAbsUrl = new URL(site.logoUrl, baseSite).toString();
+const rawOgImage = image?.trim() || '';
+const ogImageUrl = rawOgImage
+  ? (/^https?:\/\//i.test(rawOgImage) ? rawOgImage : new URL(rawOgImage, baseSite).toString())
+  : logoAbsUrl;
+
+const ogImagePath = new URL(ogImageUrl).pathname.toLowerCase();
+const isJpeg = /\.jpe?g$/.test(ogImagePath);
+const isPng = /\.png$/.test(ogImagePath);
+const isWebp = /\.webp$/.test(ogImagePath);
+const ogImageType = isJpeg
+  ? 'image/jpeg'
+  : isPng
+    ? 'image/png'
+    : isWebp
+      ? 'image/webp'
+      : undefined;
+
+const isOgOptimized = isJpeg && ogImagePath.startsWith('/og/');
+const resolvedOgType = ogType || (isOgOptimized ? 'article' : 'website');
+const twitterCard = isJpeg || isWebp ? 'summary_large_image' : 'summary';
 
 const businessSchema = {
   '@context': 'https://schema.org',
@@ -32,15 +59,32 @@ const businessSchema = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
+    <link rel="canonical" href={pageUrl} />
     <link rel="icon" type="image/png" href="/images/logo_icon.png?v=2" />
-    <link rel="apple-touch-icon" href="/images/logo_icon.png?v=2" />    <meta property="og:type" content="website" />
+    <link rel="apple-touch-icon" href="/images/logo_icon.png?v=2" />
+
+    <meta property="og:type" content={resolvedOgType} />
     <meta property="og:locale" content="he_IL" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:url" content={pageUrl} />
     <meta property="og:site_name" content={site.siteName} />
-    <meta property="og:image" content={logoAbsUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    {ogImageUrl.startsWith('https://') && (
+      <meta property="og:image:secure_url" content={ogImageUrl} />
+    )}
+    {ogImageType && <meta property="og:image:type" content={ogImageType} />}
+    {isOgOptimized && (
+      <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="675" />
+      </>
+    )}
+
+    <meta name="twitter:card" content={twitterCard} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

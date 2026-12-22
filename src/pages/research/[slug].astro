@@ -25,7 +25,6 @@ const {
   readTime,
   primaryBadge,
   bodyImage,
-  cardImage,
   coverImage,
   imageAlt,
   ogImage,
@@ -37,8 +36,25 @@ const cleanExcerpt = getCleanExcerpt(excerpt);
 const bodyImg = bodyImage || coverImage;
 const pageTitle = seoTitle || `${title} | מכון הלל`;
 const pageDesc = metaDescription || cleanExcerpt;
-const shareImage = ogImage || bodyImg || cardImage || '/images/logo_icon.png';
-const canonicalUrl = new URL(`/research/${slug}`, Astro.site || 'https://machon-hallel.co.il').toString();
+
+const siteOrigin = Astro.site || 'https://machon-hallel.co.il';
+const canonicalUrl = new URL(`/research/${slug}`, siteOrigin).toString();
+
+// שרשרת עדיפות לשיתוף: ogImage -> bodyImage (או coverImage ישן) -> לוגו האתר
+const rawImage = (ogImage || bodyImg || '').trim();
+let shareImage = new URL('/images/logo_icon.png', siteOrigin).toString();
+
+if (rawImage) {
+  if (rawImage.startsWith('http')) {
+    shareImage = rawImage;
+  } else if (/^\/?uploads\//i.test(rawImage)) {
+    const jpgName = rawImage.replace(/^\/?uploads\//i, '').replace(/\.[^./]+$/, '.jpg');
+    shareImage = new URL(`/og/${jpgName}`, siteOrigin).toString();
+  } else {
+    shareImage = new URL(rawImage, siteOrigin).toString();
+  }
+}
+
 const formattedDate = date.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 const articleSchema = {
@@ -54,7 +70,7 @@ const articleSchema = {
 };
 ---
 
-<BaseLayout title={pageTitle} description={pageDesc}>
+<BaseLayout title={pageTitle} description={pageDesc} image={shareImage} url={canonicalUrl}>
   <Header slot="header" />
   <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
 
