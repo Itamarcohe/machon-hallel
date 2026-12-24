@@ -1149,3 +1149,9 @@ html.a11y-high-contrast .mh-contact__item:hover .mh-contact__circle {
 html.a11y-high-contrast .mh-contact__item:hover .mh-contact__svg {
   stroke: #000000;
 }
+
+/* הרחבת עמוד רשימת הכתבות (/research) במחשב בלבד — לא משפיע על שאר הדפים */
+main:has(.mh-research-surface) {
+  max-width: 1288px;
+}
+
