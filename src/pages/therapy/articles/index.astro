@@ -23,7 +23,7 @@ const articles = (await getCollection('therapy-articles')).sort(
 
     <div class="articles-grid">
       {articles.map((item: CollectionEntry<'therapy-articles'>) => (
-        <a href={`/therapy/articles/${item.id}`} class="article-btn">
+        <a href={`/therapy/articles/${item.id}/`} class="article-btn">
           <span>{item.data.title}</span>
         </a>
       ))}

@@ -44,39 +44,39 @@ const pathname = Astro.url.pathname;
         <ul class="nav-menu">
           <li class="nav-item">
             <div class="nav-item-row">
-              <a href="/therapy" class="nav-link" aria-current={pathname.startsWith('/therapy') ? 'page' : undefined}>טיפול</a>
+              <a href="/therapy/" class="nav-link" aria-current={pathname.startsWith('/therapy') ? 'page' : undefined}>טיפול</a>
               <button type="button" class="sub-toggle-btn" data-sub="sub-therapy" aria-expanded="false" aria-label="פתיחת תת תפריט טיפול">+</button>
             </div>
             <ul class="dropdown" id="sub-therapy">
-              <li><a href="/therapy/psychotherapy">טיפול פסיכולוגי</a></li>
-              <li><a href="/therapy/parent-guidance">הדרכת הורים</a></li>
-              <li><a href="/therapy/remedial-teaching">הוראה מותאמת</a></li>
-              <li><a href="/therapy/speech-therapy">קלינאית תקשורת</a></li>
-              <li><a href="/therapy/occupational-therapy">ריפוי בעיסוק</a></li>
+              <li><a href="/therapy/psychotherapy/">טיפול פסיכולוגי</a></li>
+              <li><a href="/therapy/parent-guidance/">הדרכת הורים</a></li>
+              <li><a href="/therapy/remedial-teaching/">הוראה מותאמת</a></li>
+              <li><a href="/therapy/speech-therapy/">קלינאית תקשורת</a></li>
+              <li><a href="/therapy/occupational-therapy/">ריפוי בעיסוק</a></li>
             </ul>
           </li>
 
           <li class="nav-item">
             <div class="nav-item-row">
-              <a href="/diagnosis" class="nav-link" aria-current={pathname.startsWith('/diagnosis') ? 'page' : undefined}>אבחון</a>
+              <a href="/diagnosis/" class="nav-link" aria-current={pathname.startsWith('/diagnosis') ? 'page' : undefined}>אבחון</a>
               <button type="button" class="sub-toggle-btn" data-sub="sub-diagnosis" aria-expanded="false" aria-label="פתיחת תת תפריט אבחון">+</button>
             </div>
             <ul class="dropdown" id="sub-diagnosis">
-              <li><a href="/diagnosis/asd-assessment">אבחון פסיכולוגי לבירור רצף האוטיזם (ASD)</a></li>
-              <li><a href="/diagnosis/psychodiagnosis">אבחון פסיכודיאגנוסטי</a></li>
-              <li><a href="/diagnosis/psychodidactic">אבחון פסיכו-דידקטי</a></li>
-              <li><a href="/diagnosis/kindergarten-readiness">אבחון בשלות / הדלגה לילדי גן</a></li>
-              <li><a href="/diagnosis/idf-opinion">חוות דעת פסיכולוגית לקראת גיוס</a></li>
+              <li><a href="/diagnosis/asd-assessment/">אבחון פסיכולוגי לבירור רצף האוטיזם (ASD)</a></li>
+              <li><a href="/diagnosis/psychodiagnosis/">אבחון פסיכודיאגנוסטי</a></li>
+              <li><a href="/diagnosis/psychodidactic/">אבחון פסיכו-דידקטי</a></li>
+              <li><a href="/diagnosis/kindergarten-readiness/">אבחון בשלות / הדלגה לילדי גן</a></li>
+              <li><a href="/diagnosis/idf-opinion/">חוות דעת פסיכולוגית לקראת גיוס</a></li>
             </ul>
           </li>
 
           <li class="nav-item">
             <div class="nav-item-row">
-              <a href="/research" class="nav-link" aria-current={pathname.startsWith('/research') ? 'page' : undefined}>מחקר ופרסומי הערוץ</a>
+              <a href="/research/" class="nav-link" aria-current={pathname.startsWith('/research') ? 'page' : undefined}>מחקר ופרסומי הערוץ</a>
               <button type="button" class="sub-toggle-btn" data-sub="sub-research" aria-expanded="false" aria-label="פתיחת תת תפריט מחקר">+</button>
             </div>
             <ul class="dropdown" id="sub-research">
-              <li><a href="/research?tab=articles">כתבות</a></li>
+              <li><a href="/research/?tab=articles">כתבות</a></li>
               <li>
                 <a
                   href="https://youtube.com/channel/UCnpF8rSVvVVSjZDS7T6VKHQ"
@@ -93,7 +93,7 @@ const pathname = Astro.url.pathname;
                   aria-label="ערוץ הוואטסאפ (נפתח בלשונית חדשה)"
                 >ערוץ הוואטסאפ</a>
               </li>
-              <li><a href="/research?tab=tools">כלים ומדריכים להורדה</a></li>
+              <li><a href="/research/?tab=tools">כלים ומדריכים להורדה</a></li>
             </ul>
           </li>
         </ul>

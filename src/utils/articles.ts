@@ -13,7 +13,10 @@ export function getArticleSlug(entry: CollectionEntry<'articles'>): string {
 
 export function getArticleTags(entry: CollectionEntry<'articles'>): string[] {
   const tagSet = new Set<string>(
-    (entry.data.tags || []).map((t) => t.replace(/^#/, '').trim()).filter(Boolean)
+    (entry.data.tags || [])
+      .flatMap((t) => t.split('#'))
+      .map((t) => t.trim().replace(/\s+/g, ' '))
+      .filter(Boolean)
   );
 
   // בדיקת שורות תגיות בתקציר ובגוף הכתבה
