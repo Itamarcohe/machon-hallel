@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout
+  title="העמוד לא נמצא | מכון הלל"
+  description="העמוד שחיפשת לא נמצא באתר מכון הלל."
+>
+  <Header slot="header" />
+  <div class="content-surface" dir="rtl">
+    <div class="section-banner">
+      <h1>העמוד לא נמצא (404)</h1>
+    </div>
+    <div class="prose-card">
+      <p>ייתכן שהקישור ישן או שהכתובת השתנתה.</p>
+      <p><a href="/">חזרה לדף הבית</a></p>
+    </div>
+  </div>
+  <Footer slot="footer" />
+</BaseLayout>

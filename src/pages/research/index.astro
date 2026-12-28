@@ -129,7 +129,7 @@ const TOOLS = [
           const cleanExcerpt = getCleanExcerpt(art.data.excerpt);
           return (
             <article class="article-row-card" data-tags={artTags.join(',')}>
-              <a href={`/research/${getArticleSlug(art)}`} class:list={['article-btn-main', { 'has-cover': Boolean(thumb) }]}>
+                <a href={`/research/${getArticleSlug(art)}/`} class:list={['article-btn-main', { 'has-cover': Boolean(thumb) }]}>                 
                 {thumb && (
                   <div class:list={['article-cover-wrap', { 'is-contain': isSquareFallback }]}>
                     <img

@@ -38,7 +38,7 @@ const pageTitle = seoTitle || `${title} | מכון הלל`;
 const pageDesc = metaDescription || cleanExcerpt;
 
 const siteOrigin = Astro.site || 'https://machon-hallel.co.il';
-const canonicalUrl = new URL(`/research/${slug}`, siteOrigin).toString();
+const canonicalUrl = new URL(`/research/${slug}/`, siteOrigin).toString();
 
 // שרשרת עדיפות לשיתוף: ogImage -> bodyImage (או coverImage ישן) -> לוגו האתר
 const rawImage = (ogImage || bodyImg || '').trim();
@@ -75,8 +75,7 @@ const articleSchema = {
   <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
 
   <div class="content-surface mh-article-surface" dir="rtl">
-    <a href="/research" class="back-link">→ חזרה לכל הכתבות</a>
-
+    <a href="/research/" class="back-link">→ חזרה לכל הכתבות</a>
     <article class="prose-card">
       <div class="badge-row">
         <span class="badge">{primaryBadge}</span>
@@ -138,7 +137,7 @@ const articleSchema = {
           <div class="index-title">אינדקס תגיות (לחצו על תגית לכתבות נוספות באותו נושא):</div>
           <div class="tags-row">
             {allTags.map((tag) => (
-              <a href={`/research?tag=${encodeURIComponent(tag)}`} class="tag-pill">
+              <a href={`/research/?tag=${encodeURIComponent(tag)}`} class="tag-pill">
                 #{tag}
               </a>
             ))}

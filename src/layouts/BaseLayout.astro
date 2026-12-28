@@ -13,9 +13,9 @@ interface Props {
 
 const { title, description, schemaExtra, image, url, ogType } = Astro.props;
 const baseSite = Astro.site?.toString() || 'https://machon-hallel.co.il';
-const cleanPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const canonicalURL = new URL(cleanPath, baseSite).toString();
-const pageUrl = url
+const trimmedPath = Astro.url.pathname.replace(/\/+$/, '');
+const cleanPath = trimmedPath ? `${trimmedPath}/` : '/';
+const canonicalURL = new URL(cleanPath, baseSite).toString();const pageUrl = url
   ? (/^https?:\/\//i.test(url) ? url : new URL(url, baseSite).toString())
   : canonicalURL;
 
