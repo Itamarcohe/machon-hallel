@@ -55,6 +55,9 @@ content:
       - name: metaDescription
         label: תיאור SEO (אופציונלי)
         type: text
+      - name: youtubeUrl
+        label: קישור לסרטון יוטיוב (אופציונלי - יוצג לנגינה בתחתית הכתבה)
+        type: string
       - name: body
         label: גוף הכתבה
         type: rich-text

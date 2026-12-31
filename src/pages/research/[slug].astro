@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { getCollection, render } from 'astro:content';
-import { getArticleSlug, getArticleTags, getCleanExcerpt } from '../../utils/articles';
+import { getArticleSlug, getArticleTags, getCleanExcerpt, getYouTubeEmbedInfo } from '../../utils/articles';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -30,7 +30,10 @@ const {
   ogImage,
   seoTitle,
   metaDescription,
+  youtubeUrl,
 } = entry.data;
+
+const videoInfo = getYouTubeEmbedInfo(youtubeUrl);
 
 const cleanExcerpt = getCleanExcerpt(excerpt);
 const bodyImg = bodyImage || coverImage;
@@ -144,8 +147,23 @@ const articleSchema = {
           </div>
         </div>
       )}
-    </article>
-  </div>
+
+      {videoInfo && (
+        <section class="article-video-section" aria-label="סרטון מצורף לכתבה">
+          <h2 class="article-video-heading">לצפייה בסרטון המלווה לכתבה</h2>
+          <div class:list={['article-video-wrap', { 'is-short': videoInfo.isShort }]}>
+            <iframe
+              src={videoInfo.embedUrl}
+              title={`סרטון יוטיוב: ${title}`}
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </section>
+      )}
+    </article>  </div>
 
   <!-- Lightbox להגדלת אינפוגרפיקות ותמונות -->
   <div id="imgLightbox" class="lightbox hidden" role="dialog" aria-modal="true">
@@ -293,4 +311,43 @@ const articleSchema = {
     border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer;
   }
   .hidden { display: none !important; }
+  .lightbox-close {
+    position: fixed; top: 18px; left: 22px; background: #fff; color: #000;
+    border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer;
+  }
+  .hidden { display: none !important; }
+
+  .article-video-section {
+    margin-top: 32px;
+    padding-top: 22px;
+    border-top: 1.5px solid #e1ece9;
+  }
+  .article-video-heading {
+    margin: 0 0 14px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--teal-accent);
+    text-align: center;
+  }
+  .article-video-wrap {
+    width: 100%;
+    max-width: 760px;
+    aspect-ratio: 16 / 9;
+    margin: 0 auto;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #d7e4e0;
+    background: #000;
+    box-shadow: 0 6px 18px rgba(62, 116, 105, 0.1);
+  }
+  .article-video-wrap.is-short {
+    max-width: 340px;
+    aspect-ratio: 9 / 16;
+  }
+  .article-video-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
 </style>

@@ -53,3 +53,55 @@ export function getCleanExcerpt(excerpt: string): string {
     .join('\n')
     .trim();
 }
+
+export interface YouTubeEmbedInfo {
+  videoId: string;
+  embedUrl: string;
+  isShort: boolean;
+}
+
+export function getYouTubeEmbedInfo(rawUrl?: string | null): YouTubeEmbedInfo | null {
+  const input = rawUrl?.trim();
+  if (!input) return null;
+
+  const normalized = /^https?:\/\//i.test(input) ? input : `https://${input}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(normalized);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+
+  const host = parsed.hostname.replace(/^(www\.|m\.)/i, '').toLowerCase();
+  const isYouTubeHost =
+    host === 'youtube.com' || host === 'youtube-nocookie.com' || host === 'youtu.be';
+  if (!isYouTubeHost) return null;
+
+  const path = parsed.pathname.replace(/\/+$/, '');
+  let videoId = '';
+  let isShort = false;
+
+  if (host === 'youtu.be') {
+    videoId = path.split('/').filter(Boolean)[0] || '';
+  } else if (path === '/watch') {
+    videoId = parsed.searchParams.get('v') || '';
+  } else {
+    const parts = path.split('/').filter(Boolean);
+    if (parts[0] === 'shorts' && parts[1]) {
+      videoId = parts[1];
+      isShort = true;
+    } else if ((parts[0] === 'embed' || parts[0] === 'live') && parts[1]) {
+      videoId = parts[1];
+    }
+  }
+
+  if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return null;
+
+  return {
+    videoId,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`,
+    isShort,
+  };
+}

@@ -44,8 +44,8 @@ const articles = defineCollection({
     ogImage: z.string().nullable().optional(),
     seoTitle: z.string().nullable().optional(),
     metaDescription: z.string().nullable().optional(),
-  }),
-});
+    youtubeUrl: z.string().nullable().optional(),
+  }),});
 
 export const collections = {
   'therapy-articles': therapyArticles,
