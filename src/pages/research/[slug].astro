@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import ShareBar from '../../components/ShareBar.astro';
 import { getCollection, render } from 'astro:content';
 import { getArticleSlug, getArticleTags, getCleanExcerpt, getYouTubeEmbedInfo } from '../../utils/articles';
 
@@ -92,27 +93,7 @@ const articleSchema = {
         <div>{formattedDate} · {readTime}</div>
 
         <div class="share-controls-row">
-          <div class="share-group">
-            <span class="share-label">שיתוף הכתבה:</span>
-            <a
-              class="share-pill"
-              target="_blank"
-              rel="noopener noreferrer"
-              href={`https://wa.me/?text=${encodeURIComponent(title + ' ' + canonicalUrl)}`}
-            >וואטסאפ</a>
-            <button type="button" id="copyLinkBtn" class="share-pill" data-url={canonicalUrl}>העתקת קישור</button>
-            <a
-              class="share-pill"
-              href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(canonicalUrl)}`}
-            >מייל</a>
-            <a
-              class="share-pill"
-              target="_blank"
-              rel="noopener noreferrer"
-              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonicalUrl)}`}
-            >פייסבוק</a>
-          </div>
-
+          <ShareBar url={canonicalUrl} title={title} embedded />
           <div class="size-group">
             <span>גודל טקסט:</span>
             <button type="button" data-size="sm" class="size-btn" style="font-size:13px;">א</button>
@@ -214,15 +195,6 @@ const articleSchema = {
     });
   });
 
-  // 4. העתקת קישור
-  const copyBtn = document.getElementById('copyLinkBtn');
-  copyBtn?.addEventListener('click', async () => {
-    const url = copyBtn.getAttribute('data-url') || window.location.href;
-    await navigator.clipboard?.writeText(url);
-    const orig = copyBtn.textContent;
-    copyBtn.textContent = 'הועתק!';
-    setTimeout(() => (copyBtn.textContent = orig), 2000);
-  });
 
   // 5. הגדלת תמונות ואינפוגרפיקות בלחיצה
   const lightbox = document.getElementById('imgLightbox');
@@ -265,16 +237,9 @@ const articleSchema = {
     padding: 14px 0; border-top: 1px solid #dfeae7; border-bottom: 1px solid #dfeae7;
     margin: 18px 0 24px; font-size: 14px; color: var(--text-muted);
   }
-  .share-controls-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; width: 100%; padding-top: 8px; }
-  .share-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .share-label { font-weight: 600; color: #000; }
-  .share-pill {
-    font-family: inherit; font-size: 13.5px; font-weight: 600; padding: 6px 14px;
-    border-radius: 50px; border: 1.5px solid var(--dusty-teal); background: #fff;
-    color: var(--teal-accent); text-decoration: none; cursor: pointer;
-  }
-  .share-pill:hover { background: var(--teal-accent); color: #fff; border-color: var(--teal-accent); }
 
+  .share-controls-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding-top: 8px; }
+  
   .size-group {
     display: inline-flex; align-items: center; gap: 6px; background: #f8faf9;
     border: 1px solid var(--dusty-teal); border-radius: 50px; padding: 4px 14px; font-size: 13px;

@@ -1,0 +1,364 @@
+---
+interface Props {
+  url?: string;
+  title?: string;
+  embedded?: boolean;
+}
+
+const { url = '', title = '', embedded = false } = Astro.props;
+
+const encUrl = url ? encodeURIComponent(url) : '';
+const encTitle = title ? encodeURIComponent(title) : '';
+
+const waHref = url ? `https://wa.me/?text=${encTitle ? `${encTitle}%20-%20` : ''}${encUrl}` : '#';
+const fbHref = url ? `https://www.facebook.com/sharer/sharer.php?u=${encUrl}` : '#';
+const mailHref = url ? `mailto:?subject=${encTitle}&body=${encTitle ? `${encTitle}%0A` : ''}${encUrl}` : '#';
+---
+
+<!-- הגדרת הגרדיאנט המשותף ב-135 מעלות (מונחת פעם אחת בעמוד; ללא display: none) -->
+<svg width="0" height="0" style="position: absolute; overflow: hidden;" aria-hidden="true">
+  <defs>
+    <linearGradient id="mh-share-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#326B60" />
+      <stop offset="100%" stop-color="#658A7E" />
+    </linearGradient>
+  </defs>
+</svg>
+
+<div
+  class:list={['mh-share', { 'mh-share--embedded': embedded }]}
+  aria-label="שיתוף הכתבה"
+  dir="rtl"
+  data-share-url={url}
+  data-share-title={title}
+>
+  <span class="mh-share__label">שתפו:</span>
+
+  <div class="mh-share__row">
+    <!-- 1. וואטסאפ (ראשי) -->
+    <a
+      class="mh-share__btn mh-share__btn--primary"
+      data-mh-share="whatsapp"
+      href={waHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="שיתוף בוואטסאפ"
+      aria-label="שיתוף הכתבה בוואטסאפ"
+    >
+      <svg class="mh-share__svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+        <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+      </svg>
+    </a>
+
+    <!-- 2. פייסבוק -->
+    <a
+      class="mh-share__btn"
+      data-mh-share="facebook"
+      href={fbHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="שיתוף בפייסבוק"
+      aria-label="שיתוף הכתבה בפייסבוק"
+    >
+      <svg class="mh-share__svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      </svg>
+    </a>
+
+    <!-- 3. מייל -->
+    <a
+      class="mh-share__btn"
+      data-mh-share="email"
+      href={mailHref}
+      title="שיתוף במייל"
+      aria-label="שיתוף הכתבה במייל"
+    >
+      <svg class="mh-share__svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+        <path d="M3.5 7l8.5 6 8.5-6" />
+      </svg>
+    </a>
+
+    <!-- 4. העתקת קישור + בועית כהה -->
+    <div class="mh-share__copy-wrap">
+      <button
+        type="button"
+        class="mh-share__btn"
+        data-mh-share="copy"
+        title="העתקת קישור"
+        aria-label="העתקת קישור לכתבה"
+      >
+        <svg class="mh-share__svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+      </button>
+      <span class="mh-share__tooltip" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.mh-share').forEach((bar) => {
+    const hasPresetUrl = Boolean(bar.dataset.shareUrl);
+    const shareUrl = bar.dataset.shareUrl || window.location.href;
+    const shareTitle = bar.dataset.shareTitle || document.title;
+    const encUrl = encodeURIComponent(shareUrl);
+    const encTitle = encodeURIComponent(shareTitle);
+
+    const wa = bar.querySelector<HTMLAnchorElement>('[data-mh-share="whatsapp"]');
+    const fb = bar.querySelector<HTMLAnchorElement>('[data-mh-share="facebook"]');
+    const mail = bar.querySelector<HTMLAnchorElement>('[data-mh-share="email"]');
+    const copyBtn = bar.querySelector<HTMLButtonElement>('[data-mh-share="copy"]');
+    const copyWrap = bar.querySelector<HTMLElement>('.mh-share__copy-wrap');
+    const tooltip = bar.querySelector<HTMLElement>('.mh-share__tooltip');
+
+    if (!hasPresetUrl) {
+      if (wa) wa.href = `https://wa.me/?text=${encTitle}%20-%20${encUrl}`;
+      if (fb) fb.href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+      if (mail) mail.href = `mailto:?subject=${encTitle}&body=${encTitle}%0A${encUrl}`;
+    }
+
+    if (copyBtn) {
+      const svg = copyBtn.querySelector<SVGElement>('svg');
+      const originalIcon = svg?.innerHTML ?? '';
+      let resetTimer: number | undefined;
+      let clearTextTimer: number | undefined;
+
+      copyBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(shareUrl);
+          } else {
+            throw new Error('clipboard unavailable');
+          }
+        } catch {
+          const tmp = document.createElement('input');
+          tmp.value = shareUrl;
+          tmp.setAttribute('readonly', '');
+          tmp.style.position = 'fixed';
+          tmp.style.opacity = '0';
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          tmp.remove();
+        }
+
+        if (resetTimer) window.clearTimeout(resetTimer);
+        if (clearTextTimer) window.clearTimeout(clearTextTimer);
+
+        copyBtn.classList.add('is-copied');
+        copyWrap?.classList.add('is-copied');
+        if (svg) svg.innerHTML = '<polyline points="20 6 9 17 4 12" />';
+        if (tooltip) tooltip.textContent = 'הקישור הועתק!';
+
+        resetTimer = window.setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          copyWrap?.classList.remove('is-copied');
+          if (svg) svg.innerHTML = originalIcon;
+          clearTextTimer = window.setTimeout(() => {
+            if (tooltip) tooltip.textContent = '';
+          }, 200);
+        }, 2200);
+      });
+    }
+  });
+</script>
+
+<style>
+  .mh-share {
+    --mh-share-grad: linear-gradient(135deg, #326b60 0%, #658a7e 100%);
+    position: static;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(138, 174, 164, 0.28);
+    border-bottom: 1px solid rgba(138, 174, 164, 0.28);
+    margin: 16px 0;
+    font-family: inherit;
+  }
+
+  .mh-share--embedded {
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .mh-share__label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #4a5f59;
+    margin-left: 4px;
+  }
+
+  .mh-share__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mh-share__copy-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mh-share__btn {
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(138, 174, 164, 0.15);
+    border: 1.5px solid #8aaea4;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .mh-share__btn:hover {
+    background: var(--mh-share-grad);
+    border-color: #326b60;
+    box-shadow: 0 4px 12px rgba(50, 107, 96, 0.2);
+  }
+
+  .mh-share__btn:focus-visible {
+    outline: 2px solid #326b60;
+    outline-offset: 4px;
+  }
+
+  .mh-share__svg {
+    stroke: url(#mh-share-grad);
+    transition: stroke 0.18s ease;
+  }
+
+  .mh-share__btn:hover .mh-share__svg,
+  .mh-share__btn.is-copied .mh-share__svg {
+    stroke: #ffffff;
+  }
+
+  .mh-share__btn--primary {
+    background: var(--mh-share-grad);
+    border-color: #326b60;
+    box-shadow: 0 4px 12px rgba(50, 107, 96, 0.2);
+  }
+
+  .mh-share__btn--primary .mh-share__svg {
+    stroke: #ffffff;
+  }
+
+  .mh-share__btn--primary:hover {
+    box-shadow: 0 5px 15px rgba(50, 107, 96, 0.3);
+  }
+
+  .mh-share__btn.is-copied {
+    background: var(--mh-share-grad);
+    border-color: #326b60;
+  }
+
+  /* בועית ירוקה כהה משמאל לכפתור ההעתקה */
+  .mh-share__tooltip {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 10px);
+    transform: translateY(-50%);
+    background: #326b60;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 8px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(50, 107, 96, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+    z-index: 20;
+  }
+
+  .mh-share__tooltip::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    transform: translateY(-50%);
+    border-width: 6px 0 6px 6px;
+    border-style: solid;
+    border-color: transparent transparent transparent #326b60;
+  }
+
+  .mh-share__copy-wrap.is-copied .mh-share__tooltip {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* במסכים צרים הבועית נפתחת מעל הכפתור כדי שלא תיחתך או תסתיר את כפתורי הגודל */
+  @media (max-width: 640px) {
+    .mh-share__tooltip {
+      top: auto;
+      right: auto;
+      left: 0;
+      bottom: calc(100% + 10px);
+      transform: none;
+    }
+
+    .mh-share__tooltip::after {
+      top: 100%;
+      left: 15px;
+      transform: none;
+      border-width: 6px 6px 0 6px;
+      border-color: #326b60 transparent transparent transparent;
+    }
+  }
+
+  /* תאימות למצב ניגודיות גבוהה של וידג'ט הנגישות */
+  :global(html.a11y-high-contrast) .mh-share__btn {
+    background: #0d0d0d;
+    border-color: #ffffff;
+  }
+
+  :global(html.a11y-high-contrast) .mh-share__svg {
+    stroke: #ffffff;
+  }
+
+  :global(html.a11y-high-contrast) .mh-share__btn:hover,
+  :global(html.a11y-high-contrast) .mh-share__btn--primary,
+  :global(html.a11y-high-contrast) .mh-share__btn.is-copied {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+
+  :global(html.a11y-high-contrast) .mh-share__btn:hover .mh-share__svg,
+  :global(html.a11y-high-contrast) .mh-share__btn--primary .mh-share__svg,
+  :global(html.a11y-high-contrast) .mh-share__btn.is-copied .mh-share__svg {
+    stroke: #0d0d0d;
+  }
+
+  :global(html.a11y-high-contrast) .mh-share__label {
+    color: #ffffff;
+  }
+
+  :global(html.a11y-high-contrast) .mh-share__tooltip {
+    background: #ffffff;
+    color: #0d0d0d;
+  }
+
+  :global(html.a11y-high-contrast) .mh-share__tooltip::after {
+    border-color: transparent transparent transparent #ffffff;
+  }
+
+  @media (max-width: 640px) {
+    :global(html.a11y-high-contrast) .mh-share__tooltip::after {
+      border-color: #ffffff transparent transparent transparent;
+    }
+  }
+</style>
