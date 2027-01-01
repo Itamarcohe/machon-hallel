@@ -64,6 +64,7 @@ const formattedDate = date.toLocaleDateString('he-IL', { day: '2-digit', month: 
 const authorName = getArticleAuthor(date);
 const [authorPersonName, ...authorRoleParts] = authorName.split(',').map((p) => p.trim());
 const authorJobTitle = authorRoleParts.join(', ');
+const authorRegistryUrl = 'https://registries.health.gov.il/Practitioners/professional-card/736500?professionCode=27';
 
 const articleSchema = {
   '@context': 'https://schema.org',
@@ -72,7 +73,13 @@ const articleSchema = {
   description: pageDesc,
   image: shareImage,
   datePublished: date.toISOString(),
-  author: { '@type': 'Person', name: authorPersonName, ...(authorJobTitle ? { jobTitle: authorJobTitle } : {}) },
+  author: {
+    '@type': 'Person',
+    name: authorPersonName,
+    ...(authorJobTitle ? { jobTitle: authorJobTitle } : {}),
+    url: new URL('/#about-heading', siteOrigin).toString(),
+    sameAs: [authorRegistryUrl],
+},
   publisher: { '@type': 'Organization', name: 'מכון הלל' },
   mainEntityOfPage: canonicalUrl,
 };
@@ -93,7 +100,7 @@ const articleSchema = {
       <p class="art-subtitle">{cleanExcerpt}</p>
 
       <div class="article-meta-bar">
-        <div><strong>{authorName}</strong></div>
+        <div><a href={authorRegistryUrl} target="_blank" rel="noopener noreferrer" class="author-link" aria-label={`${authorName} – לצפייה בפנקס הפסיכולוגים של משרד הבריאות (נפתח בלשונית חדשה)`}><strong>{authorName}</strong> <span aria-hidden="true">↗</span></a></div>
         <div>{formattedDate} · {readTime}</div>
 
         <div class="share-controls-row">
@@ -378,5 +385,25 @@ const articleSchema = {
     height: 100%;
     border: 0;
     display: block;
+  }
+
+  .author-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba(62, 116, 105, 0.45);
+    text-underline-offset: 4px;
+    transition: color 0.18s ease, text-decoration-color 0.18s ease;
+  }
+  .author-link:hover,
+  .author-link:focus-visible {
+    color: var(--teal-accent);
+    text-decoration-color: var(--teal-accent);
+  }
+  :global(html.a11y-no-motion) .author-link {
+    transition: none;
+  }
+  :global(html.a11y-high-contrast) .author-link {
+    color: #00ffff;
+    text-decoration-color: #00ffff;
   }
 </style>
