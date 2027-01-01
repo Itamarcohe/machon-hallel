@@ -105,3 +105,16 @@ export function getYouTubeEmbedInfo(rawUrl?: string | null): YouTubeEmbedInfo | 
     isShort,
   };
 }
+
+export function getArticleAuthor(date: Date): string {
+  if (!Number.isNaN(date.getTime())) {
+    // שימוש ב-UTC מונע סטייה של יום בגלל אזורי זמן בתאריך בפורמט YYYY-MM-DD
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth() + 1; // 1 = ינואר, 4 = אפריל, 5 = מאי
+    if (year < 2023 || (year === 2023 && month <= 4)) {
+      return 'אלעד כהן, פסיכולוג';
+    }
+  }
+
+  return 'אלעד כהן, פסיכולוג חינוכי מומחה';
+}

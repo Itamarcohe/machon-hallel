@@ -65,22 +65,22 @@ const TOOLS = [
 ---
 
 <BaseLayout
-  title="ידע, מחקר וכתבות | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
-  description="כתבות מקצועיות בגובה העיניים, סרטוני הערוץ, ערוץ הוואטסאפ וכלים מעשיים להורדה מבית מכון הלל."
+  title="ידע, מחקר, מאמרים וכתבות | מכון הלל - המרכז הפסיכולוגי לקידום למידה"
+  description="מאמרים וכתבות מקצועיים בגובה העיניים, סרטוני הערוץ, ערוץ הוואטסאפ וכלים מעשיים להורדה מבית מכון הלל."
 >
   <Header slot="header" />
 
   <div class="content-surface mh-research-surface" dir="rtl">
     <div class="section-banner">
-      <h1>ידע, מחקר וכתבות</h1>
-      <p>כתבות מקצועיות בגובה העיניים, סרטוני הערוץ, ערוץ הוואטסאפ וכלים מעשיים להורדה.</p>
+      <h1>ידע, מחקר, מאמרים וכתבות</h1>
+      <p>מאמרים וכתבות מקצועיים בגובה העיניים, סרטוני הערוץ, ערוץ הוואטסאפ וכלים מעשיים להורדה.</p>
     </div>
 
     <!-- 4 לשוניות -->
     <div class="hub-grid" role="tablist">
       <button type="button" role="tab" class="hub-card active" data-tab="articles">
-        <span class="hub-card-title">כתבות</span>
-        <span class="hub-card-sub">כל הכתבות במקום אחד עם אינדקס תגיות</span>
+        <span class="hub-card-title">מאמרים וכתבות</span>
+        <span class="hub-card-sub">כל המאמרים והכתבות במקום אחד עם אינדקס תגיות</span>
       </button>
       <button type="button" role="tab" class="hub-card" data-tab="youtube">
         <span class="hub-card-title">ערוץ היוטיוב</span>
@@ -96,12 +96,12 @@ const TOOLS = [
       </button>
     </div>
 
-    <!-- לשונית 1: כתבות -->
+    <!-- לשונית 1: מאמרים וכתבות -->
     <section id="panel-articles" class="tab-panel">
       <div class="prose-card">
-        <h2>כתבות ואינדקס נושאים</h2>
+        <h2>מאמרים וכתבות – אינדקס נושאים</h2>
         <p class="muted">
-          כל הכתבות מרוכזות כאן מהחדש לישן. לחיצה על תגית מציגה מיד את כל הכתבות באותו נושא.
+          כל המאמרים והכתבות מרוכזים כאן מהחדש לישן. לחיצה על תגית מציגה מיד את כל המאמרים והכתבות באותו נושא.
         </p>
         <div class="tags-row" id="tagsBar">
           <button type="button" class="tag-pill active" data-filter-tag="">
@@ -116,8 +116,8 @@ const TOOLS = [
       </div>
 
       <div id="activeFilterBar" class="active-filter-bar hidden">
-        <span>מציג כתבות תחת התגית: <strong id="activeTagName"></strong></span>
-        <button type="button" id="clearTagBtn" class="clear-filter-btn">הצג את כל הכתבות ✕</button>
+        <span>מציג מאמרים וכתבות תחת התגית: <strong id="activeTagName"></strong></span>
+        <button type="button" id="clearTagBtn" class="clear-filter-btn">הצג את כל המאמרים והכתבות ✕</button>
       </div>
 
       <div class="article-list" id="articlesList">

@@ -4,7 +4,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import ShareBar from '../../components/ShareBar.astro';
 import { getCollection, render } from 'astro:content';
-import { getArticleSlug, getArticleTags, getCleanExcerpt, getYouTubeEmbedInfo } from '../../utils/articles';
+import { getArticleSlug, getArticleTags, getCleanExcerpt, getYouTubeEmbedInfo, getArticleAuthor } from '../../utils/articles';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -61,6 +61,10 @@ if (rawImage) {
 
 const formattedDate = date.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
+const authorName = getArticleAuthor(date);
+const [authorPersonName, ...authorRoleParts] = authorName.split(',').map((p) => p.trim());
+const authorJobTitle = authorRoleParts.join(', ');
+
 const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -68,7 +72,7 @@ const articleSchema = {
   description: pageDesc,
   image: shareImage,
   datePublished: date.toISOString(),
-  author: { '@type': 'Organization', name: 'מערכת מכון הלל' },
+  author: { '@type': 'Person', name: authorPersonName, ...(authorJobTitle ? { jobTitle: authorJobTitle } : {}) },
   publisher: { '@type': 'Organization', name: 'מכון הלל' },
   mainEntityOfPage: canonicalUrl,
 };
@@ -79,7 +83,7 @@ const articleSchema = {
   <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
 
   <div class="content-surface mh-article-surface" dir="rtl">
-    <a href="/research/" class="back-link">→ חזרה לכל הכתבות</a>
+    <a href="/research/" class="back-link">→ חזרה לכל המאמרים והכתבות</a>
     <article class="prose-card">
       <div class="badge-row">
         <span class="badge">{primaryBadge}</span>
@@ -89,7 +93,7 @@ const articleSchema = {
       <p class="art-subtitle">{cleanExcerpt}</p>
 
       <div class="article-meta-bar">
-        <div><strong>מערכת מכון הלל</strong></div>
+        <div><strong>{authorName}</strong></div>
         <div>{formattedDate} · {readTime}</div>
 
         <div class="share-controls-row">
@@ -118,7 +122,7 @@ const articleSchema = {
 
       {allTags.length > 0 && (
         <div class="article-bottom-index">
-          <div class="index-title">אינדקס תגיות (לחצו על תגית לכתבות נוספות באותו נושא):</div>
+          <div class="index-title">אינדקס תגיות (לחצו על תגית למאמרים וכתבות נוספים באותו נושא):</div>
           <div class="tags-row">
             {allTags.map((tag) => (
               <a href={`/research/?tag=${encodeURIComponent(tag)}`} class="tag-pill">
@@ -144,7 +148,8 @@ const articleSchema = {
           </div>
         </section>
       )}
-    </article>  </div>
+    </article>
+  </div>
 
   <!-- Lightbox להגדלת אינפוגרפיקות ותמונות -->
   <div id="imgLightbox" class="lightbox hidden" role="dialog" aria-modal="true">
@@ -195,11 +200,21 @@ const articleSchema = {
     });
   });
 
-
-  // 5. הגדלת תמונות ואינפוגרפיקות בלחיצה
+  // 4. הגדלת תמונות ואינפוגרפיקות בלחיצה
   const lightbox = document.getElementById('imgLightbox');
   const lightboxImg = document.getElementById('lightboxImg') as HTMLImageElement | null;
   const closeBtn = document.getElementById('closeLightbox');
+
+  // העברת חלון ההגדלה ישירות ל-body כדי ששום מגבלת רוחב ב-main לא תעצור אותו
+  if (lightbox && lightbox.parentElement !== document.body) {
+    document.body.appendChild(lightbox);
+  }
+
+  function closeLightbox() {
+    lightbox?.classList.add('hidden');
+    lightboxImg?.classList.remove('is-fit');
+    document.body.style.overflow = '';
+  }
 
   document.querySelectorAll('.zoomable-img, #artBody img').forEach((img) => {
     (img as HTMLElement).style.cursor = 'zoom-in';
@@ -207,13 +222,24 @@ const articleSchema = {
       if (!lightbox || !lightboxImg) return;
       lightboxImg.src = (img as HTMLImageElement).src;
       lightboxImg.alt = (img as HTMLImageElement).alt;
+      lightboxImg.classList.remove('is-fit');
+      lightbox.scrollTop = 0;
       lightbox.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
     });
   });
 
-  closeBtn?.addEventListener('click', () => lightbox?.classList.add('hidden'));
+  
+  lightboxImg?.addEventListener('click', closeLightbox);
+
+  closeBtn?.addEventListener('click', closeLightbox);
   lightbox?.addEventListener('click', (e) => {
-    if (e.target === lightbox) lightbox.classList.add('hidden');
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lightbox && !lightbox.classList.contains('hidden')) {
+      closeLightbox();
+    }
   });
 </script>
 
@@ -251,18 +277,18 @@ const articleSchema = {
   .cover-figure img, .article-body :global(img) {
     max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #e1ece9;
   }
-  
-  /* במחשבים בלבד: התאמה אוטומטית לגודל חלון הדפדפן (עד 70% מהגובה) בלי לגעת בנייד */
+
   @media (min-width: 769px) {
     .cover-figure img, .article-body :global(img) {
       width: auto;
       height: auto;
       max-width: 100%;
-      max-height: 70vh;
+      max-height: 75vh;
       display: block;
       margin-inline: auto;
     }
   }
+
   .zoom-hint { font-size: 12.5px; color: var(--soft-teal); margin-top: 6px; }
 
   .article-body-sm { font-size: 15px; line-height: 1.8; }
@@ -279,18 +305,44 @@ const articleSchema = {
   .tag-pill:hover { background: var(--teal-accent); color: #fff; }
 
   .lightbox {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 99999;
-    display: flex; align-items: center; justify-content: center; padding: 20px;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.94);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    overflow: hidden;
   }
-  .lightbox img { max-width: 95vw; max-height: 92vh; border-radius: 8px; }
-  .lightbox-close {
-    position: fixed; top: 18px; left: 22px; background: #fff; color: #000;
-    border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer;
+  .lightbox img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain;
+    margin: 0;
+    border-radius: 0;
+    cursor: zoom-out;
   }
-  .hidden { display: none !important; }
+    
   .lightbox-close {
-    position: fixed; top: 18px; left: 22px; background: #fff; color: #000;
-    border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer;
+    position: fixed;
+    top: 16px;
+    left: 20px;
+    z-index: 1000000;
+    background: #fff;
+    color: #000;
+    border: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   }
   .hidden { display: none !important; }
 
